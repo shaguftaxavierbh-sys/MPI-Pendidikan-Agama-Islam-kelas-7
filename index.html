@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Islamic Learning Adventure - Rukun Islam & Rukun Iman</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              800: '#0f294a',
+              900: '#081b33',
+              950: '#041020'
+            },
+            emerald: {
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857'
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706'
+            },
+            skysoft: '#e0f2fe'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Pola Geometris Islami Latar Belakang */
+    .islamic-pattern {
+      background-color: #081b33;
+      background-image: radial-gradient(rgba(245, 158, 11, 0.14) 1.5px, transparent 1.5px),
+                        radial-gradient(rgba(16, 185, 129, 0.12) 1.5px, #081b33 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
+
+    .islamic-card-pattern {
+      background-image: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(240,249,255,0.98) 100%);
+    }
+
+    /* Animasi Halus */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.4); }
+      50% { box-shadow: 0 0 28px rgba(245, 158, 11, 0.8); }
+    }
+    .glow-gold {
+      animation: pulseGlow 2.5s infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #0f294a; border-radius: 9999px; }
+
+    /* Pengaturan Cetak (Print LKPD & Hasil Evaluasi) */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      input, textarea, select {
+        border: 1px solid #94a3b8 !important;
+        background: #fff !important;
+        color: #000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+  <!-- KONTROL AUDIO GLOBAL & TOP BAR (Selalu Terlihat di Halaman Dalam) -->
+  <header id="globalHeader" class="no-print hidden sticky top-0 z-40 bg-navy-900 text-white shadow-lg border-b-2 border-gold-500">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Identitas Mini & Navigasi -->
+      <div class="flex items-center gap-2">
+        <button onclick="navigateTo('cover')" title="Halaman Pembuka" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-emerald-600 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition border border-white/15">
+          <span>🕌</span> <span class="hidden sm:inline">HOME</span>
+        </button>
+        <button onclick="goBack()" title="Halaman Sebelumnya" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-emerald-600 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition border border-white/15">
+          <span>⬅️</span> <span class="hidden sm:inline">KEMBALI</span>
+        </button>
+        <button onclick="navigateTo('menu')" title="Menu Utama" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow">
+          <span>🧭</span> <span>MENU UTAMA</span>
+        </button>
+      </div>
+
+      <!-- Kontrol Suara Narasi (Web Speech API) -->
+      <div class="flex items-center gap-1.5 bg-navy-950/90 px-2.5 py-1.5 rounded-2xl border border-gold-500/40">
+        <span class="text-xs font-semibold text-gold-400 hidden md:inline mr-1">🔊 Narasi:</span>
+        <button onclick="ttsPlay()" id="btnTtsPlay" title="Putar Narasi" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">▶ Play</button>
+        <button onclick="ttsPause()" id="btnTtsPause" title="Jeda Narasi" class="p-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-bold transition">⏸ Pause</button>
+        <button onclick="ttsStop()" id="btnTtsStop" title="Hentikan Narasi" class="p-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">⏹ Stop</button>
+        <button onclick="ttsReplay()" id="btnTtsReplay" title="Ulangi Narasi" class="p-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">🔁 Ulangi</button>
+        <div class="hidden lg:flex items-center gap-1 ml-1">
+          <span class="text-xs">🔈</span>
+          <input type="range" id="ttsVolume" min="0" max="1" step="0.1" value="1" onchange="updateVolume(this.value)" class="w-16 accent-gold-400 cursor-pointer" title="Volume Suara">
+        </div>
+        <button onclick="toggleBgm()" id="btnBgm" title="Musik Latar Lembut (Opsional)" class="ml-1 px-2 py-1 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs border border-white/15">
+          🎵 <span id="bgmStatus" class="hidden sm:inline">Off</span>
+        </button>
+      </div>
+
+      <!-- Statistik Progres & Fullscreen -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 bg-navy-800 px-3 py-1 rounded-xl border border-gold-400/30 text-xs sm:text-sm">
+          <span title="Total Poin">🏆 <strong id="headerPoints" class="text-gold-400">0</strong></span>
+          <span class="text-white/30">|</span>
+          <span title="Total Bintang">⭐ <strong id="headerStars" class="text-amber-300">0</strong></span>
+        </div>
+        <button onclick="openGuideModal()" title="Petunjuk Penggunaan" class="p-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">❓</button>
+        <button onclick="toggleFullscreen()" title="Layar Penuh" class="hidden sm:inline-flex p-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold border border-white/15 transition">⛶</button>
+      </div>
+    </div>
+
+    <!-- Progress Bar Belajar Keseluruhan -->
+    <div class="w-full bg-navy-950 h-1.5">
+      <div id="globalProgressBar" class="bg-gradient-to-r from-emerald-400 via-gold-400 to-emerald-500 h-1.5 transition-all duration-500" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- KONTAINER UTAMA APLIKASI -->
+  <main id="appContainer" class="flex-grow flex flex-col">
+    <!-- Konten dirender secara dinamis melalui JavaScript -->
+  </main>
+
+  <!-- MODAL NOTIFIKASI / KONFIRMASI KUSTOM (Pengganti alert & confirm) -->
+  <div id="customModal" class="no-print hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-gold-400 transform transition-all">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="modalIcon" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold">✨</div>
+        <h3 id="modalTitle" class="text-xl font-extrabold text-navy-900">Informasi</h3>
+      </div>
+      <div id="modalBody" class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6"></div>
+      <div id="modalActions" class="flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PETUNJUK PENGGUNAAN MPI -->
+  <div id="guideModal" class="no-print hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-2 border-emerald-500 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-xl sm:text-2xl font-extrabold text-navy-900 flex items-center gap-2">
+          <span>📖</span> Petunjuk Penggunaan MPI
+        </h3>
+        <button onclick="closeGuideModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm sm:text-base text-slate-700">
+        <p class="font-semibold text-emerald-700">Selamat datang di Islamic Learning Adventure! Ikuti langkah berikut agar belajar lebih seru:</p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Kontrol Audio Narasi:</strong> Gunakan tombol <em>Play, Pause, Stop,</em> dan <em>Ulangi</em> di bagian atas layar untuk mendengarkan penjelasan materi dalam Bahasa Indonesia.</li>
+          <li><strong>7 Menu Utama:</strong> Jelajahi <em>Materi</em> (Bab 1 & Bab 2), <em>Simulasi</em> (6 latihan interaktif), <em>Praktikum</em> (6 lembar kegiatan), <em>Game</em> (5 permainan seru), <em>LKPD Digital</em> (dapat diisi & dicetak), <em>Evaluasi</em> (30 soal lengkap), dan <em>Profil Pengembang</em>.</li>
+          <li><strong>Sistem Poin, Bintang & Badge:</strong> Setiap menyelesaikan materi, simulasi, dan game, kamu akan memperoleh poin, bintang penghargaan, dan lencana (badge) yang tersimpan otomatis di perangkatmu.</li>
+          <li><strong>Mode Offline:</strong> File ini dapat disimpan dan dibuka langsung melalui browser HP, tablet, laptop, maupun komputer tanpa memerlukan koneksi internet atau login.</li>
+        </ul>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button onclick="closeGuideModal()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow">Siap Belajar!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DATA KONTEN PEMBELAJARAN (AKURAT, KOMUNIKATIF, SESUAI SMP KELAS VII)
+       ========================================================================= */
+    const APP_DATA = {
+      identitas: {
+        judul: "ISLAMIC LEARNING ADVENTURE",
+        subjudul: "Mengenal Rukun Islam dan Rukun Iman",
+        pengembang: "Hasan Al As'Ari, S.Sos.I.",
+        sekolah: "SMP Negeri Satu Atap 3 Kalianda",
+        jenjang: "SMP Kelas VII / Fase D",
+        mapel: "Pendidikan Agama Islam dan Budi Pekerti",
+        tahun: "2026"
+      },
+      salamNarasi: "Assalamualaikum warahmatullahi wabarakatuh. Selamat datang di Islamic Learning Adventure: Mengenal Rukun Islam dan Rukun Iman. Media pembelajaran interaktif ini disusun oleh Bapak Hasan Al As'Ari, S.Sos.I., dari SMP Negeri Satu Atap 3 Kalianda. Ayo kita mulai petualangan belajar Pendidikan Agama Islam dengan penuh semangat!",
+
+      /* BAB 1: RUKUN ISLAM */
+      rukunIslam: [
+        {
+          id: "ri1",
+          urutan: 1,
+          judul: "Mengucapkan Dua Kalimat Syahadat",
+          ikon: "☝️",
+          ilustrasi: "kaligrafi",
+          pengertian: "Syahadat adalah persaksian dan pengakuan dengan lisan, pembenaran dengan hati, serta pembuktian dengan perbuatan bahwa tidak ada Tuhan yang berhak disembah selain Allah Swt. dan Nabi Muhammad saw. adalah utusan Allah.",
+          arab: "أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ",
+          transliterasi: "Asyhadu allā ilāha illallāh, wa asyhadu anna Muḥammadar rasūlullāh.",
+          arti: "Aku bersaksi bahwa tidak ada Tuhan selain Allah, dan aku bersaksi bahwa Nabi Muhammad adalah utusan Allah.",
+          penjelasan: "Dua kalimat syahadat terdiri dari Syahadat Tauhid (mengesakan Allah Swt.) dan Syahadat Rasul (mengakui kerasulan Nabi Muhammad saw.). Mengucapkan syahadat dengan penuh keyakinan merupakan pintu gerbang utama seseorang memeluk agama Islam.",
+          contoh: [
+            "Hanya berdoa dan memohon pertolongan kepada Allah Swt., tidak mempercayai ramalan atau jimat.",
+            "Meneladani akhlak mulia Nabi Muhammad saw. seperti jujur, amanah, dan santun kepada sesama.",
+            "Menjaga lisan dari ucapan dusta dan senantiasa mengingat Allah melalui zikir."
+          ],
+          hikmah: "Memperkuat tauhid, menumbuhkan ketenangan batin karena hanya bergantung kepada Allah Swt., serta menjadikan Rasulullah saw. sebagai teladan utama dalam hidup.",
+          rangkuman: "Syahadat adalah fondasi keislaman berupa persaksian bahwa tiada Tuhan selain Allah dan Nabi Muhammad saw. adalah utusan-Nya.",
+          kuis: {
+            tanya: "Persaksian bahwa Nabi Muhammad saw. adalah utusan Allah disebut...",
+            opsi: ["Syahadat Tauhid", "Syahadat Rasul", "Syahadat Mutlak", "Syahadat Iman"],
+            benar: 1,
+            bahas: "Syahadat Rasul adalah bagian kedua dari syahadatain yang berisi kesaksian atas kerasulan Nabi Muhammad saw."
+          }
+        },
+        {
+          id: "ri2",
+          urutan: 2,
+          judul: "Mendirikan Salat",
+          ikon: "🕌",
+          ilustrasi: "masjid",
+          pengertian: "Salat adalah ibadah wajib yang terdiri atas ucapan dan perbuatan tertentu, dimulai dengan takbiratul ihram dan diakhiri dengan salam sesuai syarat dan rukunnya.",
+          penjelasan: "Salat merupakan tiang agama dan amalan yang pertama kali akan dihisab pada hari kiamat. Umat Islam wajib melaksanakan salat fardu lima waktu dalam sehari semalam: Subuh (2 rakaat), Zuhur (4 rakaat), Asar (4 rakaat), Magrib (3 rakaat), dan Isya (4 rakaat).",
+          detailTambahan: [
+            { label: "Kedudukan Salat", isi: "Tiang agama Islam dan sarana komunikasi langsung seorang hamba dengan Allah Swt." },
+            { label: "Waktu Salat Wajib", isi: "Subuh (fajar), Zuhur (tengah hari), Asar (sore), Magrib (terbenam matahari), Isya (malam)." },
+            { label: "Manfaat Salat", isi: "Mencegah perbuatan keji dan mungkar, menenangkan hati, serta melatih kedisiplinan waktu." }
+          ],
+          contoh: [
+            "Segera mengambil air wudu dan melaksanakan salat di awal waktu ketika azan berkumandang.",
+            "Melaksanakan salat berjamaah di masjid, musala sekolah, atau bersama keluarga di rumah.",
+            "Menjaga kekhusyukan dan tuma'ninah (tenang sejenak) dalam setiap gerakan salat."
+          ],
+          hikmah: "Membentuk pribadi yang disiplin waktu, bersih lahir batin, rendah hati, serta terjaga dari perilaku tercela.",
+          rangkuman: "Salat adalah tiang agama yang wajib dikerjakan lima waktu sehari semalam sebagai bukti ketaatan kepada Allah Swt.",
+          kuis: {
+            tanya: "Salat fardu yang jumlah rakaatnya paling sedikit adalah salat...",
+            opsi: ["Magrib", "Isya", "Subuh", "Asar"],
+            benar: 2,
+            bahas: "Salat Subuh dilaksanakan sebanyak 2 rakaat pada waktu fajar hingga menjelang matahari terbit."
+          }
+        },
+        {
+          id: "ri3",
+          urutan: 3,
+          judul: "Menunaikan Zakat",
+          ikon: "🤲",
+          ilustrasi: "zakat",
+          pengertian: "Zakat adalah mengeluarkan sebagian harta tertentu yang telah mencapai syarat (nisab dan haul) untuk diberikan kepada golongan yang berhak menerimanya (mustahik).",
+          penjelasan: "Zakat terbagi menjadi dua macam utama, yaitu Zakat Fitrah (wajib ditunaikan setiap muslim menjelang Idulfitri berupa makanan pokok sebesar 2,5 kg atau 3,5 liter) dan Zakat Mal (zakat harta seperti emas, perak, hasil pertanian, perniagaan, dan profesi yang telah mencapai nisab).",
+          detailTambahan: [
+            { label: "Macam Zakat", isi: "Zakat Fitrah (mensucikan jiwa di bulan Ramadan) & Zakat Mal (mensucikan harta kekayaan)." },
+            { label: "Tujuan Zakat", isi: "Membersihkan harta dan jiwa dari sifat kikir serta membantu kesejahteraan kaum duafa." }
+          ],
+          contoh: [
+            "Membayar zakat fitrah bersama orang tua sebelum pelaksanaan salat Idulfitri.",
+            "Menyisihkan sebagian uang saku untuk bersedekah membantu teman atau tetangga yang membutuhkan.",
+            "Menumbuhkan rasa empati dan tidak bersikap sombong atas harta yang dimiliki."
+          ],
+          hikmah: "Menghapus sifat tamak dan kikir, mempererat tali persaudaraan antara si kaya dan si miskin, serta menciptakan keadilan sosial.",
+          rangkuman: "Zakat adalah kewajiban berbagi harta kepada yang berhak untuk mensucikan jiwa, harta, dan mewujudkan kepedulian sosial.",
+          kuis: {
+            tanya: "Zakat yang wajib dikeluarkan setiap muslim menjelang Hari Raya Idulfitri disebut...",
+            opsi: ["Zakat Mal", "Zakat Fitrah", "Zakat Profesi", "Zakat Perniagaan"],
+            benar: 1,
+            bahas: "Zakat Fitrah ditunaikan pada bulan Ramadan hingga sebelum salat Idulfitri berupa makanan pokok."
+          }
+        },
+        {
+          id: "ri4",
+          urutan: 4,
+          judul: "Berpuasa pada Bulan Ramadan",
+          ikon: "🌙",
+          ilustrasi: "bulan",
+          pengertian: "Puasa Ramadan adalah ibadah menahan diri dari makan, minum, dan segala hal yang membatalkan puasa mulai dari terbit fajar (Subuh) hingga terbenam matahari (Magrib) disertai niat karena Allah Swt.",
+          penjelasan: "Puasa Ramadan hukumnya wajib bagi setiap muslim yang berakal, balig, dan mampu melaksanakannya. Selain menahan lapar dan dahaga, orang yang berpuasa juga wajib menjaga pandangan, pendengaran, lisan, dan hati dari hal-hal yang mengurangi pahala puasa.",
+          detailTambahan: [
+            { label: "Tujuan Puasa", isi: "Membentuk insan yang bertakwa kepada Allah Swt. (QS. Al-Baqarah ayat 183)." },
+            { label: "Amalan Sunah", isi: "Makan sahur, menyegerakan berbuka, salat Tarawih, tadarus Al-Qur'an, dan memperbanyak sedekah." }
+          ],
+          contoh: [
+            "Melaksanakan puasa Ramadan dengan penuh keikhlasan dan tidak mengeluh saat merasa lapar.",
+            "Menjaga lisan agar tidak berkata kasar, berbohong, atau membicarakan keburukan teman.",
+            "Memperbanyak membaca Al-Qur'an dan membantu orang tua menyiapkan hidangan berbuka puasa."
+          ],
+          hikmah: "Melatih kesabaran dan pengendalian diri, menumbuhkan empati kepada fakir miskin yang sering merasakan lapar, serta menyehatkan jasmani dan rohani.",
+          rangkuman: "Puasa Ramadan adalah ibadah menahan diri dari terbit fajar hingga terbenam matahari untuk meraih derajat takwa.",
+          kuis: {
+            tanya: "Tujuan utama diperintahkannya ibadah puasa Ramadan adalah agar manusia menjadi orang yang...",
+            opsi: ["Kaya raya", "Bertakwa", "Terkenal", "Kuat fisik saja"],
+            benar: 1,
+            bahas: "Sesuai QS. Al-Baqarah: 183, tujuan puasa adalah la'allakum tattaqun (agar kamu bertakwa)."
+          }
+        },
+        {
+          id: "ri5",
+          urutan: 5,
+          judul: "Menunaikan Ibadah Haji bagi yang Mampu",
+          ikon: "🕋",
+          ilustrasi: "kabah",
+          pengertian: "Haji adalah sengaja mengunjungi Baitullah (Ka'bah) di kota Makkah untuk melaksanakan rangkaian ibadah tertentu pada waktu tertentu (bulan Zulhijah) dengan syarat dan rukun yang telah ditetapkan.",
+          penjelasan: "Ibadah haji diwajibkan satu kali seumur hidup bagi umat Islam yang memenuhi syarat wajib: beragama Islam, berakal sehat, balig, merdeka, dan istita'ah (mampu secara fisik, biaya perjalanan, bekal keluarga yang ditinggalkan, serta keamanan).",
+          detailTambahan: [
+            { label: "Gambaran Kegiatan Haji", isi: "Ihram dari miqat, Wukuf di Padang Arafah (9 Zulhijah), Mabit di Muzdalifah dan Mina, Melontar Jumrah, Tawaf Ifadah mengelilingi Ka'bah 7 kali, Sa'i antara Bukit Safa dan Marwah, serta Tahalul." }
+          ],
+          contoh: [
+            "Menabung sejak dini sebagai bentuk ikhtiar dan niat suci untuk menunaikan ibadah haji atau umrah.",
+            "Mendoakan saudara, tetangga, atau guru yang sedang berangkat menunaikan ibadah haji agar menjadi haji mabrur.",
+            "Menghormati sesama manusia tanpa membeda-bedakan suku dan warna kulit sebagaimana makna pakaian ihram."
+          ],
+          hikmah: "Menumbuhkan persaudaraan umat Islam sedunia, mengajarkan kesetaraan manusia di hadapan Allah Swt., serta menguatkan pengorbanan dan kesabaran.",
+          rangkuman: "Haji adalah kunjungan ibadah ke Baitullah di Makkah pada bulan Zulhijah bagi muslim yang mampu secara fisik, finansial, dan keamanan.",
+          kuis: {
+            tanya: "Puncak pelaksanaan ibadah haji yang dilaksanakan pada tanggal 9 Zulhijah adalah...",
+            opsi: ["Tawaf Wada", "Wukuf di Padang Arafah", "Sa'i di Marwah", "Tahallul"],
+            benar: 1,
+            bahas: "Wukuf di Padang Arafah pada tanggal 9 Zulhijah merupakan rukun utama dan puncak ibadah haji."
+          }
+        }
+      ],
+
+      /* BAB 2: RUKUN IMAN */
+      rukunIman: [
+        {
+          id: "rm1",
+          urutan: 1,
+          judul: "Iman kepada Allah Swt.",
+          ikon: "✨",
+          ilustrasi: "kaligrafi",
+          pengertian: "Iman kepada Allah Swt. adalah meyakini dengan sepenuh hati, mengucapkan dengan lisan, dan membuktikan dengan amal perbuatan bahwa Allah Swt. itu ada, Maha Esa, Pencipta alam semesta, dan satu-satunya Tuhan yang wajib disembah.",
+          penjelasan: "Keimanan kepada Allah Swt. diwujudkan dengan mengenal sifat-sifat wajib Allah serta Asmaul Husna (nama-nama Allah yang indah), seperti Al-'Alim (Maha Mengetahui), Al-Khabir (Maha Teliti), As-Sami' (Maha Mendengar), dan Al-Basir (Maha Melihat). Karena Allah Maha Melihat dan Mengetahui, seorang mukmin akan selalu berbuat jujur di mana pun berada.",
+          contoh: [
+            "Tidak menyontek saat ujian meskipun tidak ada guru yang mengawasi karena yakin Allah Maha Melihat.",
+            "Rajin beribadah, berdoa, dan bersyukur atas nikmat kesehatan serta ilmu yang diberikan Allah Swt.",
+            "Menjaga kelestarian alam sekitar sebagai wujud syukur atas ciptaan Allah Swt."
+          ],
+          hikmah: "Menumbuhkan sikap jujur, ikhlas dalam beramal, tenang menghadapi masalah, dan terhindar dari perbuatan syirik.",
+          rangkuman: "Iman kepada Allah Swt. adalah keyakinan penuh akan keesaan dan kekuasaan Allah yang melahirkan ketakwaan dan kejujuran.",
+          kuis: {
+            tanya: "Siswa yang tidak menyontek saat ulangan karena yakin Allah Maha Melihat mengamalkan Asmaul Husna...",
+            opsi: ["Al-Basir", "Al-Khaliq", "Ar-Rahman", "Al-Malik"],
+            benar: 0,
+            bahas: "Al-Basir artinya Allah Maha Melihat segala sesuatu, baik yang tampak maupun yang tersembunyi."
+          }
+        },
+        {
+          id: "rm2",
+          urutan: 2,
+          judul: "Iman kepada Malaikat Allah",
+          ikon: "🕊️",
+          ilustrasi: "cahaya",
+          pengertian: "Iman kepada malaikat Allah adalah meyakini bahwa malaikat adalah makhluk gaib ciptaan Allah Swt. dari cahaya (nur) yang selalu taat, tidak pernah bermaksiat, dan senantiasa melaksanakan tugas-tugas dari Allah.",
+          penjelasan: "Malaikat tidak memiliki hawa nafsu, tidak makan, dan tidak minum. Terdapat 10 malaikat yang wajib diketahui beserta tugasnya: Jibril (menyampaikan wahyu), Mikail (membagi rezeki), Israfil (meniup sangkakala), Izrail (mencabut nyawa), Munkar dan Nakir (menanya di alam kubur), Raqib (mencatat amal baik), Atid (mencatat amal buruk), Malik (menjaga pintu neraka), dan Ridwan (menjaga pintu surga).",
+          contoh: [
+            "Berhati-hati dalam bertutur kata dan bertindak karena yakin malaikat Raqib dan Atid selalu mencatat amal kita.",
+            "Semangat berlomba-lomba dalam kebaikan seperti menolong teman dan rajin belajar.",
+            "Menghindari ucapan kasar, fitnah, dan perbuatan tercela meskipun sedang sendirian."
+          ],
+          hikmah: "Mendorong perilaku disiplin dan mawas diri, memotivasi untuk memperbanyak amal saleh, serta meneladani ketaatan malaikat kepada Allah Swt.",
+          rangkuman: "Malaikat adalah makhluk gaib dari cahaya yang selalu taat kepada Allah dan bertugas mengawasi serta mencatat amal manusia.",
+          kuis: {
+            tanya: "Malaikat yang bertugas mencatat setiap amal kebaikan manusia adalah...",
+            opsi: ["Malaikat Atid", "Malaikat Raqib", "Malaikat Malik", "Malaikat Mikail"],
+            benar: 1,
+            bahas: "Malaikat Raqib mencatat amal kebaikan, sedangkan Malaikat Atid mencatat amal keburukan."
+          }
+        },
+        {
+          id: "rm3",
+          urutan: 3,
+          judul: "Iman kepada Kitab-Kitab Allah",
+          ikon: "📖",
+          ilustrasi: "alquran",
+          pengertian: "Iman kepada kitab-kitab Allah adalah meyakini dengan sepenuh hati bahwa Allah Swt. telah menurunkan wahyu berupa kitab-kitab suci kepada para rasul-Nya sebagai pedoman hidup umat manusia.",
+          penjelasan: "Ada empat kitab suci Allah yang wajib diimani: 1) Kitab Taurat diturunkan kepada Nabi Musa a.s., 2) Kitab Zabur diturunkan kepada Nabi Daud a.s., 3) Kitab Injil diturunkan kepada Nabi Isa a.s., dan 4) Kitab Al-Qur'an diturunkan kepada Nabi Muhammad saw. sebagai kitab penyempurna dan pedoman hidup umat Islam hingga akhir zaman.",
+          contoh: [
+            "Membaca Al-Qur'an setiap hari dengan tartil dan berusaha memahami artinya.",
+            "Mengamalkan ajaran Al-Qur'an seperti berbakti kepada orang tua, menghormati guru, dan berkata baik.",
+            "Menjaga kebersihan dan memuliakan mushaf Al-Qur'an."
+          ],
+          hikmah: "Memiliki pedoman hidup yang lurus dan terang, terhindar dari kesesatan, serta memperoleh ketenteraman jiwa saat membaca Al-Qur'an.",
+          rangkuman: "Kitab-kitab Allah (Taurat, Zabur, Injil, dan Al-Qur'an) adalah wahyu petunjuk kebenaran bagi umat manusia.",
+          kuis: {
+            tanya: "Kitab suci yang diturunkan kepada Nabi Daud a.s. adalah...",
+            opsi: ["Taurat", "Zabur", "Injil", "Al-Qur'an"],
+            benar: 1,
+            bahas: "Kitab Zabur diturunkan kepada Nabi Daud a.s., Taurat kepada Nabi Musa a.s., Injil kepada Nabi Isa a.s., dan Al-Qur'an kepada Nabi Muhammad saw."
+          }
+        },
+        {
+          id: "rm4",
+          urutan: 4,
+          judul: "Iman kepada Rasul-Rasul Allah",
+          ikon: "🌟",
+          ilustrasi: "lentera",
+          pengertian: "Iman kepada rasul-rasul Allah adalah meyakini bahwa Allah Swt. mengutus para rasul dari kalangan laki-laki pilihan untuk menyampaikan wahyu dan membimbing umat manusia menuju jalan kebenaran.",
+          penjelasan: "Terdapat 25 nabi dan rasul yang wajib diketahui umat Islam, dimulai dari Nabi Adam a.s. hingga Nabi Muhammad saw. sebagai penutup para nabi (Khatamul Anbiya). Setiap rasul memiliki empat sifat wajib, yaitu Siddiq (jujur), Amanah (dapat dipercaya), Tablig (menyampaikan wahyu), dan Fatanah (cerdas).",
+          contoh: [
+            "Membiasakan sikap jujur (Siddiq) dalam perkataan dan perbuatan di rumah maupun sekolah.",
+            "Menjaga amanah (Amanah) apabila diberi tugas oleh guru atau orang tua.",
+            "Rajin belajar dan berpikir kritis untuk meneladani sifat cerdas (Fatanah) para rasul."
+          ],
+          hikmah: "Memiliki figur teladan yang sempurna dalam berakhlak mulia, bersabar dalam berdakwah, dan teguh memegang kebenaran.",
+          rangkuman: "Rasul adalah utusan Allah yang membawa kebenaran dengan empat sifat mulia: Siddiq, Amanah, Tablig, dan Fatanah.",
+          kuis: {
+            tanya: "Sifat wajib rasul yang berarti 'dapat dipercaya' adalah...",
+            opsi: ["Siddiq", "Amanah", "Tablig", "Fatanah"],
+            benar: 1,
+            bahas: "Amanah artinya dapat dipercaya, Siddiq artinya jujur, Tablig artinya menyampaikan, dan Fatanah artinya cerdas."
+          }
+        },
+        {
+          id: "rm5",
+          urutan: 5,
+          judul: "Iman kepada Hari Akhir",
+          ikon: "⏳",
+          ilustrasi: "sajadah",
+          pengertian: "Iman kepada hari akhir (hari kiamat) adalah meyakini dengan sepenuh hati bahwa seluruh alam semesta beserta isinya akan hancur binasa dan setelah itu manusia akan dibangkitkan untuk mempertanggungjawabkan seluruh amalnya.",
+          penjelasan: "Kiamat terbagi menjadi Kiamat Sugra (kiamat kecil seperti kematian seseorang atau bencana alam) dan Kiamat Kubra (kehancuran seluruh alam semesta). Setelah hari kiamat, manusia melewati Yaumul Ba'ats (kebangkitan), Yaumul Mahsyar (berkumpul), Yaumul Hisab (perhitungan amal), Yaumul Mizan (penimbangan amal), hingga balasan surga atau neraka.",
+          contoh: [
+            "Menyadari bahwa kehidupan dunia bersifat sementara sehingga tidak terlena oleh kesenangan duniawi.",
+            "Rajin beribadah, meminta maaf jika berbuat salah, dan gemar menolong sesama sebagai bekal akhirat.",
+            "Menjauhi perbuatan zalim, mencuri, atau menyakiti hati teman karena setiap amal akan dihisab."
+          ],
+          hikmah: "Menumbuhkan kesadaran bertanggung jawab atas setiap perbuatan, mendorong semangat beramal saleh, dan menjauhkan diri dari sifat sombong.",
+          rangkuman: "Iman kepada hari akhir meyakini bahwa dunia akan berakhir dan setiap amal manusia akan mendapat balasan yang adil dari Allah Swt.",
+          kuis: {
+            tanya: "Peristiwa dibangkitkannya seluruh manusia dari alam kubur pada hari akhir disebut...",
+            opsi: ["Yaumul Ba'ats", "Yaumul Mizan", "Yaumul Mahsyar", "Yaumul Jaza"],
+            benar: 0,
+            bahas: "Yaumul Ba'ats adalah hari kebangkitan manusia dari alam kubur setelah tiupan sangkakala kedua."
+          }
+        },
+        {
+          id: "rm6",
+          urutan: 6,
+          judul: "Iman kepada Qada dan Qadar",
+          ikon: "🧭",
+          ilustrasi: "kompas",
+          pengertian: "Iman kepada qada dan qadar adalah meyakini dengan sepenuh hati bahwa segala sesuatu yang terjadi di alam semesta berjalan sesuai ketetapan dan ukuran yang telah ditentukan oleh Allah Swt.",
+          penjelasan: "Qada adalah ketetapan atau rencana Allah Swt. sejak zaman azali sebelum segala sesuatu terjadi. Qadar adalah perwujudan atau kenyataan dari ketetapan Allah tersebut sesuai ukuran-Nya (sering disebut takdir). Takdir terbagi dua: Takdir Mubram (ketetapan yang tidak dapat diubah, seperti kelahiran dan kematian) dan Takdir Mu'allaq (ketetapan yang bergantung pada ikhtiar dan doa manusia, seperti kepandaian dan kesehatan).",
+          contoh: [
+            "Belajar dengan giat dan berdoa sebelum ujian untuk meraih prestasi (ikhtiar dalam takdir mu'allaq).",
+            "Bersyukur ketika mendapatkan nilai bagus dan tidak sombong.",
+            "Bersabar, berprasangka baik (husnuzan), dan tawakal apabila mengalami kegagalan atau musibah."
+          ],
+          hikmah: "Membentuk pribadi yang optimis, pekerja keras (berikhtiar), sabar saat diuji, bersyukur saat berhasil, dan senantiasa bertawakal kepada Allah Swt.",
+          rangkuman: "Iman kepada qada dan qadar mengajarkan keseimbangan antara ikhtiar sungguh-sungguh, doa, tawakal, syukur, dan sabar.",
+          kuis: {
+            tanya: "Takdir Allah Swt. yang masih dapat diubah melalui usaha (ikhtiar) dan doa disebut...",
+            opsi: ["Takdir Mubram", "Takdir Mu'allaq", "Takdir Azali", "Takdir Mutlak"],
+            benar: 1,
+            bahas: "Takdir Mu'allaq adalah takdir yang berkaitan erat dengan ikhtiar dan doa manusia, seperti kesuksesan belajar."
+          }
+        }
+      ],
+
+      /* DATA SIMULASI (6 SIMULASI) */
+      simulasiList: [
+        {
+          id: "sim1",
+          judul: "Simulasi 1: Mengurutkan Lima Rukun Islam",
+          instruksi: "Susunlah kelima Rukun Islam di bawah ini secara berurutan dari urutan ke-1 hingga ke-5! Kamu dapat menyeret kartu (drag & drop) atau klik kartu untuk memindahkannya ke kotak urutan.",
+          tipe: "urut",
+          items: [
+            { id: "s1_1", text: "1. Mengucapkan Dua Kalimat Syahadat", benarUrutan: 1 },
+            { id: "s1_2", text: "2. Mendirikan Salat", benarUrutan: 2 },
+            { id: "s1_3", text: "3. Menunaikan Zakat", benarUrutan: 3 },
+            { id: "s1_4", text: "4. Berpuasa pada Bulan Ramadan", benarUrutan: 4 },
+            { id: "s1_5", text: "5. Menunaikan Ibadah Haji bagi yang Mampu", benarUrutan: 5 }
+          ],
+          penjelasan: "Urutan Rukun Islam yang benar adalah: (1) Syahadat, (2) Salat, (3) Zakat, (4) Puasa Ramadan, dan (5) Haji bagi yang mampu."
+        },
+        {
+          id: "sim2",
+          judul: "Simulasi 2: Mencocokkan Enam Rukun Iman",
+          instruksi: "Pasangkan setiap Rukun Iman di kolom kiri dengan penjelasan yang paling tepat di kolom kanan! Klik item di kiri lalu klik pasangannya di kanan.",
+          tipe: "cocok",
+          pairs: [
+            { id: "p1", kiri: "Iman kepada Allah Swt.", kanan: "Meyakini keesaan Pencipta alam semesta dan mengamalkan Asmaul Husna." },
+            { id: "p2", kiri: "Iman kepada Malaikat", kanan: "Meyakini makhluk gaib dari cahaya yang selalu taat mencatat amal manusia." },
+            { id: "p3", kiri: "Iman kepada Kitab Allah", kanan: "Menjadikan wahyu Taurat, Zabur, Injil, dan Al-Qur'an sebagai petunjuk kebenaran." },
+            { id: "p4", kiri: "Iman kepada Rasul Allah", kanan: "Meneladani utusan Allah yang memiliki sifat Siddiq, Amanah, Tablig, dan Fatanah." },
+            { id: "p5", kiri: "Iman kepada Hari Akhir", kanan: "Meyakini kehancuran alam semesta dan hari pembalasan seluruh amal perbuatan." },
+            { id: "p6", kiri: "Iman kepada Qada & Qadar", kanan: "Menerima ketetapan Allah dengan ikhtiar, doa, tawakal, syukur, dan sabar." }
+          ],
+          penjelasan: "Keenam Rukun Iman saling berkaitan erat sebagai fondasi keyakinan seorang mukmin dalam berpikir dan berperilaku sehari-hari."
+        },
+        {
+          id: "sim3",
+          judul: "Simulasi 3: Menyusun Urutan Kegiatan Salat",
+          instruksi: "Susunlah tahapan pelaksanaan ibadah salat berikut ini dari awal hingga selesai secara berurutan!",
+          tipe: "urut",
+          items: [
+            { id: "s3_1", text: "Niat dan Takbiratul Ihram", benarUrutan: 1 },
+            { id: "s3_2", text: "Membaca Surah Al-Fatihah & Surah Pendek", benarUrutan: 2 },
+            { id: "s3_3", text: "Rukuk dan I'tidal dengan Tuma'ninah", benarUrutan: 3 },
+            { id: "s3_4", text: "Sujud Pertama, Duduk di Antara Dua Sujud, dan Sujud Kedua", benarUrutan: 4 },
+            { id: "s3_5", text: "Duduk Tasyahud Akhir dan Membaca Salam", benarUrutan: 5 }
+          ],
+          penjelasan: "Salat diawali dengan niat dan takbiratul ihram, dilanjutkan berdiri membaca Al-Fatihah, rukuk, i'tidal, sujud, tasyahud akhir, dan diakhiri dengan salam."
+        },
+        {
+          id: "sim4",
+          judul: "Simulasi 4: Mengidentifikasi Golongan Penerima Zakat",
+          instruksi: "Pilihlah mana saja yang termasuk golongan berhak menerima zakat (Mustahik) dan mana yang BUKAN penerima zakat!",
+          tipe: "kategori",
+          kategoriA: "Berhak Menerima Zakat (Mustahik)",
+          kategoriB: "Tidak Berhak Menerima Zakat",
+          items: [
+            { id: "z1", text: "Fakir (orang yang tidak memiliki harta dan penghasilan)", kat: "A" },
+            { id: "z2", text: "Miskin (penghasilan tidak mencukupi kebutuhan pokok)", kat: "A" },
+            { id: "z3", text: "Amil Zakat (panitia pengelola dan penyalur zakat)", kat: "A" },
+            { id: "z4", text: "Ibnu Sabil (musafir kehabisan bekal dalam perjalanan baik)", kat: "A" },
+            { id: "z5", text: "Pengusaha kaya raya yang hartanya melimpah", kat: "B" },
+            { id: "z6", text: "Orang tua kandung yang wajib dinafkahi oleh anaknya", kat: "B" }
+          ],
+          penjelasan: "Berdasarkan QS. At-Taubah ayat 60, penerima zakat (8 asnaf) meliputi fakir, miskin, amil, mualaf, riqab, garimin, fisabilillah, dan ibnu sabil. Orang kaya dan tanggungan nafkah langsung tidak boleh menerima zakat."
+        },
+        {
+          id: "sim5",
+          judul: "Simulasi 5: Perilaku yang Sesuai Nilai Puasa Ramadan",
+          instruksi: "Kelompokkan perilaku siswa di bawah ini ke dalam perilaku yang MENCERMINKAN nilai puasa atau MENGURANGI pahala puasa!",
+          tipe: "kategori",
+          kategoriA: "Mencerminkan Nilai Puasa",
+          kategoriB: "Mengurangi Pahala Puasa",
+          items: [
+            { id: "p5_1", text: "Tadarus Al-Qur'an setelah salat Subuh", kat: "A" },
+            { id: "p5_2", text: "Menahan amarah ketika diejek teman", kat: "A" },
+            { id: "p5_3", text: "Berbagi takjil berbuka kepada tetangga", kat: "A" },
+            { id: "p5_4", text: "Berkata dusta dan bergunjing (gibah) di kelas", kat: "B" },
+            { id: "p5_5", text: "Tidur sepanjang hari hingga meninggalkan salat Zuhur", kat: "B" },
+            { id: "p5_6", text: "Marah-marah karena merasa lapar dan haus", kat: "B" }
+          ],
+          penjelasan: "Puasa bukan sekadar menahan lapar dan haus, melainkan juga menahan hawa nafsu, amarah, dan lisan dari perbuatan sia-sia atau dosa."
+        },
+        {
+          id: "sim6",
+          judul: "Simulasi 6: Mengenali Urutan Kegiatan Ibadah Haji",
+          instruksi: "Urutkan rangkaian pokok pelaksanaan ibadah haji berikut ini dari awal hingga selesai!",
+          tipe: "urut",
+          items: [
+            { id: "h1", text: "Ihram disertai Niat Haji dari Miqat", benarUrutan: 1 },
+            { id: "h2", text: "Wukuf di Padang Arafah (9 Zulhijah)", benarUrutan: 2 },
+            { id: "h3", text: "Mabit di Muzdalifah dan Melontar Jumrah di Mina", benarUrutan: 3 },
+            { id: "h4", text: "Tawaf Ifadah (Mengelilingi Ka'bah 7 Kali)", benarUrutan: 4 },
+            { id: "h5", text: "Sa'i (Safa ke Marwah) dan Tahalul (Mencukur Rambut)", benarUrutan: 5 }
+          ],
+          penjelasan: "Rangkaian ibadah haji dimulai dengan ihram dari miqat, wukuf di Arafah pada 9 Zulhijah, mabit serta melontar jumrah, tawaf ifadah, sa'i, dan diakhiri tahalul."
+        }
+      ],
+
+      /* DATA PRAKTIKUM (6 PRAKTIKUM) */
+      praktikumList: [
+        {
+          id: "prak1",
+          judul: "Praktikum 1: Memahami Makna Dua Kalimat Syahadat",
+          tujuan: "Peserta didik mampu melafalkan dua kalimat syahadat dengan fasih serta menganalisis penerapan nilai tauhid dan keteladanan Rasul dalam kehidupan sehari-hari.",
+          alat: "Buku catatan PAI, alat tulis, kartu lafal syahadat, dan lembar observasi.",
+          petunjuk: "Kerjakan secara berpasangan atau kelompok kecil (3-4 siswa) dengan sikap santun dan saling menyimak.",
+          langkah: [
+            "Bacalah lafal Arab dua kalimat syahadat secara bergantian bersama teman kelompokmu.",
+            "Perhatikan makharijul huruf dan panjang-pendek bacaan syahadat.",
+            "Diskusikan arti Syahadat Tauhid dan Syahadat Rasul.",
+            "Catatlah hasil pengamatan pelafalan dan contoh perilaku nyata di sekolah."
+          ],
+          pengamatanLabel: "Catatan Hasil Pengamatan Pelafalan & Diskusi Kelompok:",
+          pertanyaan: "Mengapa seorang muslim harus membuktikan ucapan syahadatnya melalui perbuatan nyata sehari-hari?",
+          refleksi: "Sudahkah ucapan dan perbuatanku hari ini mencerminkan keyakinan kepada Allah Swt. dan teladan Nabi Muhammad saw.?"
+        },
+        {
+          id: "prak2",
+          judul: "Praktikum 2: Mengidentifikasi Urutan Gerakan Salat",
+          tujuan: "Peserta didik mampu mengidentifikasi urutan rukun fi'li (gerakan) salat dengan tuma'ninah sesuai tuntunan syariat Islam.",
+          alat: "Sajadah, mukena/sarung/peci, dan panduan bacaan salat.",
+          petunjuk: "Lakukan simulasi praktik gerakan salat di musala sekolah atau ruang kelas dengan tertib dan khusyuk.",
+          langkah: [
+            "Siapkan tempat yang bersih dan bentangkan sajadah menghadap kiblat.",
+            "Peragakan gerakan salat mulai dari takbiratul ihram, rukuk, i'tidal, sujud, duduk di antara dua sujud, hingga salam.",
+            "Amati ketenangan (tuma'ninah) teman kelompok saat melakukan setiap perpindahan gerakan.",
+            "Tuliskan temuan dan perbaikan gerakan pada kolom pengamatan."
+          ],
+          pengamatanLabel: "Hasil Pengamatan Ketertiban dan Tuma'ninah Gerakan Salat:",
+          pertanyaan: "Apa dampak positif tuma'ninah dalam salat terhadap ketenangan hati dan kedisiplinan siswa?",
+          refleksi: "Gerakan salat bagian mana yang masih perlu aku perbaiki agar lebih khusyuk dan sesuai tuntunan?"
+        },
+        {
+          id: "prak3",
+          judul: "Praktikum 3: Rencana Kegiatan Berbagi & Kepedulian Sosial (Zakat)",
+          tujuan: "Peserta didik mampu merancang aksi nyata kepedulian sosial di lingkungan sekolah sebagai cerminan nilai ibadah zakat dan sedekah.",
+          alat: "Kertas plano/buku tugas, alat tulis, dan kotak infak kelas.",
+          petunjuk: "Diskusikan bersama kelompok mengenai bentuk kepedulian sosial yang dapat dilakukan oleh pelajar SMP.",
+          langkah: [
+            "Identifikasi teman atau warga sekitar sekolah yang membutuhkan bantuan sosial.",
+            "Rancang program 'Jumat Berkah' atau 'Celengan Peduli Sesama' di kelas VII.",
+            "Tentukan pembagian tugas kelompok mulai dari pengumpulan hingga penyaluran bantuan.",
+            "Tuliskan rancangan kegiatanmu secara sistematis."
+          ],
+          pengamatanLabel: "Rancangan Aksi Kepedulian Sosial Kelas VII:",
+          pertanyaan: "Bagaimana hubungan antara kewajiban zakat dengan hilangnya kesenjangan sosial di masyarakat?",
+          refleksi: "Perasaan apa yang aku rasakan ketika dapat membantu meringankan beban teman atau sesama?"
+        },
+        {
+          id: "prak4",
+          judul: "Praktikum 4: Membuat Jurnal Kegiatan Ramadan",
+          tujuan: "Peserta didik mampu merancang dan mengisi jurnal ibadah harian selama bulan suci Ramadan untuk melatih pengendalian diri.",
+          alat: "Tabel jurnal harian Ramadan dan alat tulis.",
+          petunjuk: "Isilah target amalan harian Ramadan yang realistis dan konsisten bagi pelajar SMP.",
+          langkah: [
+            "Buatlah daftar target ibadah harian: salat 5 waktu berjamaah, tadarus minimal 2 halaman, salat Tarawih, dan membantu orang tua.",
+            "Catat kendala yang sering dihadapi saat berpuasa (misalnya rasa malas atau emosi).",
+            "Rumuskan solusi cerdas untuk mengatasi kendala tersebut.",
+            "Tuliskan komitmen jurnal Ramadanmu di bawah ini."
+          ],
+          pengamatanLabel: "Rancangan Jurnal Ibadah & Target Kebaikan Ramadan:",
+          pertanyaan: "Mengapa menjaga lisan dari gibah dan dusta sangat penting saat menjalankan ibadah puasa?",
+          refleksi: "Kebiasaan baik apa selama bulan Ramadan yang ingin terus aku pertahankan pada bulan-bulan lainnya?"
+        },
+        {
+          id: "prak5",
+          judul: "Praktikum 5: Mengamati Peta & Urutan Kegiatan Manasik Haji",
+          tujuan: "Peserta didik mampu memetakan lokasi-lokasi utama ibadah haji di Makkah dan menjelaskan urutan kegiatan manasik haji.",
+          alat: "Sketsa denah manasik haji (Masjidil Haram, Arafah, Muzdalifah, Mina) dan alat tulis.",
+          petunjuk: "Amati perjalanan jamaah haji mulai dari Miqat -> Masjidil Haram -> Arafah -> Muzdalifah -> Mina -> Masjidil Haram.",
+          langkah: [
+            "Tuliskan urutan tempat yang dikunjungi jamaah haji sesuai tanggal pada bulan Zulhijah.",
+            "Jelaskan aktivitas ibadah yang dilakukan di Padang Arafah, Muzdalifah, Mina, dan Ka'bah.",
+            "Diskusikan makna kesetaraan manusia saat memakai pakaian ihram yang serba putih.",
+            "Catat ringkasan hasil pengamatan peta manasik haji."
+          ],
+          pengamatanLabel: "Catatan Urutan Lokasi & Ibadah Manasik Haji:",
+          pertanyaan: "Mengapa ibadah haji diwajibkan hanya bagi umat Islam yang memenuhi syarat istita'ah (mampu)?",
+          refleksi: "Nilai persaudaraan dan kesabaran apa yang dapat aku teladani dari perjalanan ibadah haji?"
+        },
+        {
+          id: "prak6",
+          judul: "Praktikum 6: Jurnal Perilaku yang Mencerminkan Enam Rukun Iman",
+          tujuan: "Peserta didik mampu merefleksikan dan mencatat perilaku nyata sehari-hari yang mencerminkan keimanan kepada keenam Rukun Iman.",
+          alat: "Lembar jurnal karakter mukmin dan alat tulis.",
+          petunjuk: "Amati perilaku dirimu sendiri selama satu minggu terakhir di rumah dan di sekolah.",
+          langkah: [
+            "Tuliskan minimal satu perilaku nyata untuk masing-masing Rukun Iman (iman kepada Allah, malaikat, kitab, rasul, hari akhir, serta qada dan qadar).",
+            "Evaluasi perilaku yang sudah berjalan baik dan perilaku yang masih harus diperbaiki.",
+            "Susun rencana perbaikan akhlak untuk pekan berikutnya."
+          ],
+          pengamatanLabel: "Jurnal Perilaku Nyata Enam Rukun Iman:",
+          pertanyaan: "Bagaimana iman kepada qada dan qadar membuat seorang pelajar tetap optimis meski pernah mendapat nilai kurang memuaskan?",
+          refleksi: "Rukun Iman ke berapa yang paling memotivasiku untuk menjadi pribadi lebih jujur dan disiplin?"
+        }
+      ],
+
+      /* BANK SOAL EVALUASI (15 PG + 5 B/S + 5 MENJODOHKAN + 5 URAIAN = 30 SOAL) */
+      evaluasi: {
+        pg: [
+          {
+            id: "pg1",
+            tanya: "Secara bahasa, kata 'Islam' memiliki arti patuh, tunduk, berserah diri, dan...",
+            opsi: ["Selamat / Damai", "Berani", "Kaya", "Cerdas"],
+            benar: 0,
+            bahas: "Islam berasal dari kata aslama-yuslimu yang bermakna patuh, berserah diri, selamat, dan damai."
+          },
+          {
+            id: "pg2",
+            tanya: "Rukun Islam yang pertama dan menjadi pintu gerbang seseorang masuk agama Islam adalah...",
+            opsi: ["Mendirikan salat", "Mengucapkan dua kalimat syahadat", "Menunaikan zakat", "Berpuasa Ramadan"],
+            benar: 1,
+            bahas: "Dua kalimat syahadat adalah fondasi pertama dan utama dalam Rukun Islam."
+          },
+          {
+            id: "pg3",
+            tanya: "Lafal 'Asyhadu alla ilaha illallah' mengandung arti...",
+            opsi: ["Aku bersaksi bahwa Nabi Muhammad utusan Allah", "Aku bersaksi bahwa tidak ada Tuhan selain Allah", "Segala puji bagi Allah Tuhan semesta alam", "Allah Maha Besar lagi Maha Agung"],
+            benar: 1,
+            bahas: "Kalimat tersebut merupakan Syahadat Tauhid yang bermakna persaksian bahwa tiada Tuhan selain Allah Swt."
+          },
+          {
+            id: "pg4",
+            tanya: "Ibadah yang disebut Rasulullah saw. sebagai 'tiang agama' dan pertama kali dihisab pada hari kiamat adalah...",
+            opsi: ["Zakat mal", "Salat fardu", "Puasa sunah", "Ibadah umrah"],
+            benar: 1,
+            bahas: "Salat adalah tiang agama (imaduddin) dan amalan pertama yang diperhitungkan di akhirat."
+          },
+          {
+            id: "pg5",
+            tanya: "Jumlah keseluruhan rakaat salat fardu wajib yang dikerjakan umat Islam dalam sehari semalam adalah...",
+            opsi: ["15 rakaat", "17 rakaat", "19 rakaat", "20 rakaat"],
+            benar: 1,
+            bahas: "Subuh (2) + Zuhur (4) + Asar (4) + Magrib (3) + Isya (4) = 17 rakaat."
+          },
+          {
+            id: "pg6",
+            tanya: "Zakat yang wajib dikeluarkan setiap jiwa muslim pada bulan Ramadan sebelum salat Idulfitri disebut...",
+            opsi: ["Zakat Mal", "Zakat Fitrah", "Zakat Rikaz", "Zakat Tijarah"],
+            benar: 1,
+            bahas: "Zakat Fitrah ditunaikan untuk mensucikan jiwa setiap muslim menjelang Hari Raya Idulfitri."
+          },
+          {
+            id: "pg7",
+            tanya: "Ibadah puasa Ramadan dimulai sejak terbit fajar (waktu Subuh) hingga...",
+            opsi: ["Tengah hari", "Waktu Asar", "Terbenam matahari (Magrib)", "Tengah malam"],
+            benar: 2,
+            bahas: "Batas waktu menahan diri dalam berpuasa adalah dari terbit fajar hingga terbenamnya matahari."
+          },
+          {
+            id: "pg8",
+            tanya: "Syarat khusus yang mewajibkan seseorang menunaikan ibadah haji adalah 'istita'ah' yang artinya...",
+            opsi: ["Sudah berusia lanjut", "Mampu secara fisik, biaya, dan keamanan", "Memiliki jabatan tinggi", "Tinggal dekat kota Makkah"],
+            benar: 1,
+            bahas: "Istita'ah berarti mampu secara kesehatan fisik, bekal perjalanan, nafkah keluarga yang ditinggalkan, dan keamanan."
+          },
+          {
+            id: "pg9",
+            tanya: "Pengertian iman menurut istilah syariat Islam mencakup tiga unsur utama, yaitu...",
+            opsi: ["Dilihat, didengar, dan ditulis", "Diyakini dalam hati, diucapkan lisan, dan diamalkan perbuatan", "Dihafalkan, dicatat, dan didiskusikan", "Dibaca, dipahami, dan disimpan"],
+            benar: 1,
+            bahas: "Iman adalah pembenaran dengan hati, pengikraran dengan lisan, dan pembuktian dengan amal perbuatan."
+          },
+          {
+            id: "pg10",
+            tanya: "Ahmad menemukan dompet berisi uang di halaman sekolah dan segera menyerahkannya kepada guru BK. Perilaku Ahmad mencerminkan iman kepada...",
+            opsi: ["Allah Swt. yang Maha Melihat (Al-Basir)", "Kitab-kitab terdahulu", "Hari kelahiran", "Malaikat Israfil"],
+            benar: 0,
+            bahas: "Keyakinan bahwa Allah Swt. Maha Melihat dan Maha Mengetahui mendorong sikap jujur meskipun tidak dilihat manusia."
+          },
+          {
+            id: "pg11",
+            tanya: "Malaikat yang bertugas menyampaikan wahyu dari Allah Swt. kepada para nabi dan rasul adalah...",
+            opsi: ["Malaikat Mikail", "Malaikat Jibril", "Malaikat Israfil", "Malaikat Ridwan"],
+            benar: 1,
+            bahas: "Malaikat Jibril bertugas menyampaikan wahyu Allah Swt. kepada para nabi dan rasul."
+          },
+          {
+            id: "pg12",
+            tanya: "Kitab suci yang diturunkan Allah Swt. kepada Nabi Musa a.s. sebagai pedoman Bani Israil adalah...",
+            opsi: ["Zabur", "Taurat", "Injil", "Al-Qur'an"],
+            benar: 1,
+            bahas: "Kitab Taurat diturunkan kepada Nabi Musa a.s. di Bukit Sinai."
+          },
+          {
+            id: "pg13",
+            tanya: "Sifat wajib bagi rasul yang berarti 'menyampaikan seluruh wahyu Allah kepada umatnya' adalah...",
+            opsi: ["Siddiq", "Amanah", "Tablig", "Fatanah"],
+            benar: 2,
+            bahas: "Tablig artinya menyampaikan. Seorang rasul tidak pernah menyembunyikan wahyu yang diterimanya."
+          },
+          {
+            id: "pg14",
+            tanya: "Terjadinya gempa bumi, tsunami, atau wafatnya seseorang merupakan contoh dari...",
+            opsi: ["Kiamat Kubra", "Kiamat Sugra", "Yaumul Mizan", "Yaumul Hisab"],
+            benar: 1,
+            bahas: "Kiamat Sugra adalah kiamat kecil berupa kematian individu atau bencana alam di sebagian bumi."
+          },
+          {
+            id: "pg15",
+            tanya: "Siti rajin belajar setiap malam dan berdoa sebelum ujian sehingga memperoleh juara kelas. Keberhasilan Siti merupakan contoh...",
+            opsi: ["Takdir Mubram", "Takdir Mu'allaq", "Putus asa", "Sifat sombong"],
+            benar: 1,
+            bahas: "Takdir Mu'allaq adalah ketetapan Allah Swt. yang dipengaruhi oleh ikhtiar (usaha) dan doa manusia."
+          }
+        ],
+        bs: [
+          {
+            id: "bs1",
+            tanya: "Rukun Islam berjumlah enam perkara, sedangkan Rukun Iman berjumlah lima perkara.",
+            benar: false,
+            bahas: "Salah. Rukun Islam berjumlah 5 perkara, sedangkan Rukun Iman berjumlah 6 perkara."
+          },
+          {
+            id: "bs2",
+            tanya: "Malaikat diciptakan Allah Swt. dari cahaya (nur) dan senantiasa taat menjalankan perintah-Nya tanpa pernah bermaksiat.",
+            benar: true,
+            bahas: "Benar. Malaikat adalah makhluk gaib dari cahaya yang tidak memiliki hawa nafsu dan selalu taat kepada Allah."
+          },
+          {
+            id: "bs3",
+            tanya: "Zakat fitrah boleh dibayarkan sesudah selesai pelaksanaan salat Idulfitri agar lebih santai.",
+            benar: false,
+            bahas: "Salah. Batas akhir pembayaran zakat fitrah adalah sebelum pelaksanaan salat Idulfitri. Jika dibayar sesudahnya, nilainya menjadi sedekah biasa."
+          },
+          {
+            id: "bs4",
+            tanya: "Al-Qur'an merupakan kitab suci terakhir yang menyempurnakan dan membenarkan kitab-kitab suci sebelumnya.",
+            benar: true,
+            bahas: "Benar. Al-Qur'an adalah wahyu terakhir kepada Nabi Muhammad saw. yang terjaga keasliannya hingga akhir zaman."
+          },
+          {
+            id: "bs5",
+            tanya: "Orang yang beriman kepada qada dan qadar cukup berdoa saja tanpa perlu berusaha atau belajar.",
+            benar: false,
+            bahas: "Salah. Iman kepada qada dan qadar mewajibkan manusia untuk berikhtiar (berusaha) secara maksimal disertai doa dan tawakal."
+          }
+        ],
+        jodoh: [
+          {
+            id: "jd1",
+            tanya: "Malaikat yang bertugas membagikan rezeki dan mengatur hujan",
+            opsi: ["Malaikat Mikail", "Malaikat Izrail", "Malaikat Malik", "Malaikat Nakir"],
+            benar: "Malaikat Mikail",
+            bahas: "Malaikat Mikail bertugas mengatur turunnya hujan dan membagikan rezeki kepada makhluk Allah."
+          },
+          {
+            id: "jd2",
+            tanya: "Kitab suci yang diturunkan kepada Nabi Isa a.s.",
+            opsi: ["Kitab Injil", "Kitab Zabur", "Kitab Taurat", "Suhuf Ibrahim"],
+            benar: "Kitab Injil",
+            bahas: "Kitab Injil diturunkan kepada Nabi Isa a.s. sebagai petunjuk bagi kaum Bani Israil."
+          },
+          {
+            id: "jd3",
+            tanya: "Sifat wajib rasul yang bermakna cerdas dan bijaksana",
+            opsi: ["Fatanah", "Siddiq", "Amanah", "Tablig"],
+            benar: "Fatanah",
+            bahas: "Fatanah artinya cerdas dalam memecahkan persoalan umat dan menyampaikan kebenaran."
+          },
+          {
+            id: "jd4",
+            tanya: "Hari penimbangan seluruh amal baik dan buruk manusia di akhirat",
+            opsi: ["Yaumul Mizan", "Yaumul Ba'ats", "Yaumul Mahsyar", "Yaumul Barzakh"],
+            benar: "Yaumul Mizan",
+            bahas: "Yaumul Mizan adalah hari ditimbangnya seluruh catatan amal perbuatan manusia dengan seadil-adilnya."
+          },
+          {
+            id: "jd5",
+            tanya: "Mengelilingi Ka'bah sebanyak tujuh kali putaran dalam ibadah haji",
+            opsi: ["Tawaf", "Sa'i", "Wukuf", "Tahallul"],
+            benar: "Tawaf",
+            bahas: "Tawaf adalah ibadah mengelilingi Ka'bah sebanyak tujuh kali berlawanan arah jarum jam."
+          }
+        ],
+        uraian: [
+          {
+            id: "ur1",
+            tanya: "Tuliskan arti dari dua kalimat syahadat beserta dua contoh penerapannya dalam kehidupan pelajar SMP!",
+            pedoman: "Arti: 'Aku bersaksi bahwa tidak ada Tuhan selain Allah, dan aku bersaksi bahwa Nabi Muhammad adalah utusan Allah.' Contoh penerapan: (1) Hanya berdoa dan memohon pertolongan kepada Allah Swt., (2) Meneladani kejujuran dan akhlak mulia Nabi Muhammad saw. di sekolah.",
+            rubrik: "Skor 4: Arti lengkap & tepat + 2 contoh relevan. Skor 3: Arti tepat + 1 contoh. Skor 2: Arti kurang lengkap. Skor 1: Jawaban kurang relevan."
+          },
+          {
+            id: "ur2",
+            tanya: "Jelaskan tiga hikmah melaksanakan salat fardu lima waktu secara disiplin bagi seorang pelajar!",
+            pedoman: "Hikmah salat: (1) Melatih kedisiplinan dalam mengatur waktu belajar dan ibadah, (2) Menenangkan hati dan pikiran dari kegelisahan, (3) Mencegah diri dari perbuatan keji dan mungkar seperti menyontek atau berkata kasar.",
+            rubrik: "Skor 4: Menjelaskan 3 hikmah dengan runtut. Skor 3: Menjelaskan 2 hikmah. Skor 2: Menjelaskan 1 hikmah. Skor 1: Jawaban belum tepat."
+          },
+          {
+            id: "ur3",
+            tanya: "Apa perbedaan mendasar antara Zakat Fitrah dan Zakat Mal? Jelaskan secara singkat!",
+            pedoman: "Zakat Fitrah adalah zakat jiwa yang wajib dikeluarkan setiap muslim menjelang Idulfitri berupa makanan pokok (2,5 kg/3,5 liter). Zakat Mal adalah zakat harta kekayaan tertentu (seperti emas, hasil panen, perniagaan) yang telah mencapai batas nisab dan haul.",
+            rubrik: "Skor 4: Membedakan keduanya dari segi objek, waktu, dan ketentuan dengan jelas. Skor 3: Perbedaan cukup jelas. Skor 2: Hanya menjelaskan salah satu. Skor 1: Belum tepat."
+          },
+          {
+            id: "ur4",
+            tanya: "Sebutkan empat kitab suci Allah Swt. beserta nama nabi/rasul yang menerimanya!",
+            pedoman: "1) Taurat -> Nabi Musa a.s., 2) Zabur -> Nabi Daud a.s., 3) Injil -> Nabi Isa a.s., 4) Al-Qur'an -> Nabi Muhammad saw.",
+            rubrik: "Skor 4: Menyebutkan 4 kitab dan 4 rasul penerima dengan benar. Skor 3: 3 pasangan benar. Skor 2: 2 pasangan benar. Skor 1: 1 pasangan benar."
+          },
+          {
+            id: "ur5",
+            tanya: "Bagaimana sikap yang tepat bagi seorang muslim yang beriman kepada qada dan qadar ketika menghadapi kegagalan dalam lomba atau ujian?",
+            pedoman: "Sikap yang tepat adalah bersabar, tidak berputus asa, berprasangka baik (husnuzan) kepada Allah Swt., mengevaluasi kekurangan diri, serta bangkit kembali untuk berikhtiar lebih giat disertai doa dan tawakal.",
+            rubrik: "Skor 4: Mencakup sabar, husnuzan, evaluasi/ikhtiar ulang, dan tawakal. Skor 3: Mencakup 3 sikap. Skor 2: Mencakup 2 sikap. Skor 1: Hanya 1 sikap umum."
+          }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       2. MANAJEMEN STATE & PENYIMPANAN LOKAL (localStorage)
+       ========================================================================= */
+    const STORAGE_KEY = 'islamic_learning_adventure_v1';
+
+    const defaultState = {
+      completedMateri: [],
+      completedSimulasi: [],
+      completedPraktikum: [],
+      completedGames: [],
+      evalScore: null,
+      lkpdSaved: false,
+      points: 0,
+      stars: 0,
+      badges: []
+    };
+
+    let appState = loadState();
+    let currentRoute = 'cover';
+    let routeHistory = [];
+    let currentNarrationText = APP_DATA.salamNarasi;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return { ...defaultState, ...JSON.parse(raw) };
+        }
+      } catch (e) {
+        console.warn('Penyimpanan lokal tidak tersedia, menggunakan memori sementara.');
+      }
+      return { ...defaultState };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Fallback diam-diam jika private mode memblokir localStorage
+      }
+      updateHeaderStats();
+    }
+
+    function addReward(pointsToAdd, starsToAdd, badgeName = null) {
+      appState.points += pointsToAdd;
+      appState.stars += starsToAdd;
+      if (badgeName && !appState.badges.includes(badgeName)) {
+        appState.badges.push(badgeName);
+      }
+      saveState();
+    }
+
+    function calculateOverallProgress() {
+      const totalItems = 11 + 6 + 6 + 5 + 1 + 1; // 11 materi, 6 sim, 6 prak, 5 game, 1 lkpd, 1 eval = 30 item
+      const done =
+        appState.completedMateri.length +
+        appState.completedSimulasi.length +
+        appState.completedPraktikum.length +
+        appState.completedGames.length +
+        (appState.lkpdSaved ? 1 : 0) +
+        (appState.evalScore !== null ? 1 : 0);
+      return Math.min(100, Math.round((done / totalItems) * 100));
+    }
+
+    function updateHeaderStats() {
+      const ptsEl = document.getElementById('headerPoints');
+      const starsEl = document.getElementById('headerStars');
+      const progEl = document.getElementById('globalProgressBar');
+      if (ptsEl) ptsEl.textContent = appState.points;
+      if (starsEl) starsEl.textContent = appState.stars;
+      if (progEl) progEl.style.width = calculateOverallProgress() + '%';
+    }
+
+    function confirmResetProgress() {
+      showModal(
+        '⚠️',
+        'Reset Progres Belajar?',
+        'Apakah kamu yakin ingin menghapus seluruh poin, bintang, badge, dan progres belajar yang tersimpan di perangkat ini?',
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">Batal</button>
+          <button onclick="executeResetProgress()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">Ya, Hapus Progres</button>
+        `
+      );
+    }
+
+    function executeResetProgress() {
+      appState = { ...defaultState };
+      saveState();
+      closeModal();
+      navigateTo('menu');
+      showModal('✅', 'Progres Direset', 'Seluruh data progres belajar telah dikembalikan ke awal. Selamat memulai petualangan baru!', `<button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold">Baik</button>`);
+    }
+
+    /* =========================================================================
+       3. FITUR AUDIO & NARASI BAHASA INDONESIA (Web Speech API + BGM Sintetis)
+       ========================================================================= */
+    let speechVolume = 1.0;
+    let audioCtx = null;
+    let bgmInterval = null;
+    let isBgmPlaying = false;
+
+    function setNarration(text) {
+      ttsStop();
+      currentNarrationText = text;
+    }
+
+    function ttsPlay(customText = null) {
+      if (customText) {
+        currentNarrationText = customText;
+      }
+      if (!('speechSynthesis' in window)) {
+        showModal('🔇', 'Audio Tidak Didukung', 'Perangkat atau browser ini belum mendukung fitur suara narasi otomatis. Kamu tetap dapat membaca seluruh materi dengan nyaman.', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Mengerti</button>`);
+        return;
+      }
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(currentNarrationText);
+        utterance.lang = 'id-ID';
+        utterance.rate = 0.96;
+        utterance.pitch = 1.02;
+        utterance.volume = speechVolume;
+
+        // Pilih suara Bahasa Indonesia jika tersedia
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(v => v.lang.includes('id-ID') || v.lang.includes('id_ID'));
+        if (idVoice) utterance.voice = idVoice;
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.warn('Gagal memutar narasi:', err);
+      }
+    }
+
+    function ttsPause() {
+      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.pause();
+      }
+    }
+
+    function ttsStop() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function ttsReplay() {
+      ttsStop();
+      setTimeout(() => ttsPlay(), 120);
+    }
+
+    function updateVolume(val) {
+      speechVolume = parseFloat(val);
+    }
+
+    // Efek suara singkat (Benar / Salah) menggunakan Web Audio API offline
+    function playSfx(type) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+          osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.45);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(190, audioCtx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+        }
+      } catch (e) {
+        // Abaikan jika audio belum diizinkan browser
+      }
+    }
+
+    // Musik Latar Instrumen Lembut Opsional (Web Audio API)
+    function toggleBgm() {
+      const statusEl = document.getElementById('bgmStatus');
+      if (isBgmPlaying) {
+        clearInterval(bgmInterval);
+        isBgmPlaying = false;
+        if (statusEl) statusEl.textContent = 'Off';
+        return;
+      }
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isBgmPlaying = true;
+        if (statusEl) statusEl.textContent = 'On';
+        const notes = [293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63]; // Nada pentatonis menenangkan
+        let idx = 0;
+        const playNote = () => {
+          if (!isBgmPlaying) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = notes[idx % notes.length];
+          gain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0005, audioCtx.currentTime + 1.4);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 1.4);
+          idx++;
+        };
+        playNote();
+        bgmInterval = setInterval(playNote, 1500);
+      } catch (e) {
+        isBgmPlaying = false;
+      }
+    }
+
+    /* =========================================================================
+       4. ILUSTRASI SVG ISLAMI MANDIRI (OFFLINE & SANTUN)
+       ========================================================================= */
+    function getIslamicIllustrationSVG(type, sizeClass = "w-32 h-32") {
+      const svgs = {
+        masjid: `
+          <svg viewBox="0 0 200 160" class="${sizeClass} mx-auto drop-shadow-md">
+            <defs>
+              <linearGradient id="domeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#047857"/>
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+            </defs>
+            <!-- Bulan Sabit di Puncak -->
+            <path d="M100 12 A8 8 0 1 0 107 22 A6 6 0 1 1 100 12 Z" fill="url(#goldGrad)"/>
+            <rect x="98.5" y="20" width="3" height="10" fill="url(#goldGrad)"/>
+            <!-- Kubah Utama -->
+            <path d="M55 85 C55 45, 100 30, 100 30 C100 30, 145 45, 145 85 Z" fill="url(#domeGrad)"/>
+            <!-- Menara Kiri & Kanan -->
+            <rect x="26" y="55" width="16" height="85" rx="3" fill="#0f294a"/>
+            <polygon points="24,55 34,35 44,55" fill="url(#goldGrad)"/>
+            <rect x="158" y="55" width="16" height="85" rx="3" fill="#0f294a"/>
+            <polygon points="156,55 166,35 176,55" fill="url(#goldGrad)"/>
+            <!-- Badan Masjid -->
+            <rect x="42" y="85" width="116" height="55" rx="4" fill="#ffffff" stroke="#0f294a" stroke-width="3"/>
+            <!-- Pintu Lengkungan Islami -->
+            <path d="M84 140 V110 Q100 92 116 110 V140 Z" fill="#0f294a"/>
+            <path d="M56 125 V108 Q64 98 72 108 V125 Z" fill="#38bdf8"/>
+            <path d="M128 125 V108 Q136 98 144 108 V125 Z" fill="#38bdf8"/>
+            <rect x="15" y="140" width="170" height="8" rx="4" fill="url(#goldGrad)"/>
+          </svg>`,
+        kabah: `
+          <svg viewBox="0 0 200 160" class="${sizeClass} mx-auto drop-shadow-md">
+            <rect x="30" y="135" width="140" height="10" rx="5" fill="#e2e8f0"/>
+            <!-- Badan Ka'bah -->
+            <rect x="52" y="32" width="96" height="103" rx="6" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+            <!-- Kiswah Emas -->
+            <rect x="52" y="52" width="96" height="12" fill="#f59e0b"/>
+            <line x1="56" y1="56" x2="144" y2="56" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="56" y1="60" x2="144" y2="60" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <!-- Pintu Ka'bah Emas -->
+            <rect x="108" y="76" width="20" height="34" rx="2" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+            <!-- Hajar Aswad Corner -->
+            <circle cx="58" cy="112" r="6" fill="#cbd5e1" stroke="#f59e0b" stroke-width="2"/>
+          </svg>`,
+        alquran: `
+          <svg viewBox="0 0 200 160" class="${sizeClass} mx-auto drop-shadow-md">
+            <!-- Rehal (Penyangga Al-Qur'an) -->
+            <path d="M45 135 L100 95 L155 135" stroke="#b45309" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <!-- Halaman Kiri & Kanan -->
+            <path d="M35 55 Q70 48 100 62 V112 Q70 98 35 105 Z" fill="#ffffff" stroke="#059669" stroke-width="3"/>
+            <path d="M165 55 Q130 48 100 62 V112 Q130 98 165 105 Z" fill="#f8fafc" stroke="#059669" stroke-width="3"/>
+            <!-- Garis Ayat -->
+            <line x1="48" y1="70" x2="88" y2="73" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="48" y1="82" x2="88" y2="85" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="48" y1="94" x2="80" y2="96" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="112" y1="73" x2="152" y2="70" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="112" y1="85" x2="152" y2="82" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="120" y1="96" x2="152" y2="94" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Cahaya di Atas -->
+            <circle cx="100" cy="30" r="10" fill="#fbbf24" opacity="0.85"/>
+          </svg>`,
+        bulan: `
+          <svg viewBox="0 0 200 160" class="${sizeClass} mx-auto drop-shadow-md">
+            <circle cx="100" cy="80" r="62" fill="#0f294a"/>
+            <path d="M110 38 A42 42 0 1 0 135 112 A34 34 0 1 1 110 38 Z" fill="#fbbf24"/>
+            <polygon points="128,55 131,64 140,64 133,69 135,78 128,73 121,78 123,69 116,64 125,64" fill="#fef08a"/>
+            <circle cx="62" cy="52" r="2.5" fill="#ffffff"/>
+            <circle cx="55" cy="95" r="2" fill="#38bdf8"/>
+            <circle cx="145" cy="98" r="2.5" fill="#ffffff"/>
+          </svg>`,
+        lentera: `
+          <svg viewBox="0 0 200 160" class="${sizeClass} mx-auto drop-shadow-md">
+            <line x1="100" y1="8" x2="100" y2="30" stroke="#f59e0b" stroke-width="4"/>
+            <path d="M80 35 Q100 18 120 35 Z" fill="#0f294a"/>
+            <polygon points="75,35 125,35 135,95 118,125 82,125 65,95" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+            <ellipse cx="100" cy="80" rx="14" ry="22" fill="#f59e0b"/>
+            <ellipse cx="100" cy="83" rx="7" ry="12" fill="#ffffff"/>
+            <rect x="78" y="125" width="44" height="10" rx="4" fill="#0f294a"/>
+          </svg>`,
+        sajadah: `
+          <svg viewBox="0 0 200 160" class="${sizeClass} mx-auto drop-shadow-md">
+            <rect x="58" y="20" width="84" height="120" rx="8" fill="#059669" stroke="#fbbf24" stroke-width="4"/>
+            <path d="M72 125 V62 Q100 34 128 62 V125 Z" fill="#0f294a" stroke="#38bdf8" stroke-width="2"/>
+            <polygon points="100,52 106,66 100,80 94,66" fill="#fbbf24"/>
+            <line x1="65" y1="15" x2="65" y2="20" stroke="#fbbf24" stroke-width="2"/>
+            <line x1="100" y1="15" x2="100" y2="20" stroke="#fbbf24" stroke-width="2"/>
+            <line x1="135" y1="15" x2="135" y2="20" stroke="#fbbf24" stroke-width="2"/>
+          </svg>`
+      };
+      return svgs[type] || svgs.masjid;
+    }
+
+    /* =========================================================================
+       5. SISTEM NAVIGASI & MODAL
+       ========================================================================= */
+    function navigateTo(route, param = null) {
+      ttsStop();
+      if (currentRoute !== route) {
+        routeHistory.push({ route: currentRoute, param: null });
+      }
+      currentRoute = route;
+
+      const header = document.getElementById('globalHeader');
+      if (route === 'cover') {
+        header.classList.add('hidden');
+      } else {
+        header.classList.remove('hidden');
+        updateHeaderStats();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      switch (route) {
+        case 'cover': renderCover(); break;
+        case 'menu': renderMainMenu(); break;
+        case 'materi': renderMateriHub(param); break;
+        case 'simulasi': renderSimulasiHub(param); break;
+        case 'praktikum': renderPraktikumHub(param); break;
+        case 'game': renderGameHub(param); break;
+        case 'lkpd': renderLKPD(); break;
+        case 'evaluasi': renderEvaluasi(); break;
+        case 'pengembang': renderPengembang(); break;
+        default: renderMainMenu();
+      }
+    }
+
+    function goBack() {
+      if (routeHistory.length > 0) {
+        const prev = routeHistory.pop();
+        currentRoute = prev.route;
+        navigateTo(prev.route, prev.param);
+        routeHistory.pop(); // hindari duplikasi tumpukan
+      } else {
+        navigateTo('menu');
+      }
+    }
+
+    function showModal(icon, title, bodyHtml, actionsHtml) {
+      document.getElementById('modalIcon').innerHTML = icon;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalActions').innerHTML = actionsHtml;
+      document.getElementById('customModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('customModal').classList.add('hidden');
+    }
+
+    function openGuideModal() {
+      document.getElementById('guideModal').classList.remove('hidden');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guideModal').classList.add('hidden');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    /* =========================================================================
+       6. HALAMAN PEMBUKA (COVER PAGE)
+       ========================================================================= */
+    function renderCover() {
+      setNarration(APP_DATA.salamNarasi);
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="islamic-pattern flex-grow flex items-center justify-center p-4 sm:p-8 relative overflow-hidden">
+          <!-- Dekorasi Sudut Geometris -->
+          <div class="absolute top-0 left-0 w-40 h-40 bg-emerald-500/10 rounded-br-full pointer-events-none"></div>
+          <div class="absolute bottom-0 right-0 w-56 h-56 bg-gold-500/10 rounded-tl-full pointer-events-none"></div>
+
+          <div class="max-w-4xl w-full bg-white/95 backdrop-blur-md rounded-[2rem] shadow-2xl border-4 border-gold-400 p-6 sm:p-10 text-center relative z-10">
+            <!-- Lencana Atas -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-900 text-gold-400 text-xs sm:text-sm font-bold tracking-wide mb-5 shadow">
+              <span>🌙</span> MEDIA PEMBELAJARAN INTERAKTIF • PAI & BUDI PEKERTI SMP KELAS VII (FASE D)
+            </div>
+
+            <!-- Ilustrasi Islami Utama -->
+            <div class="grid grid-cols-3 gap-2 max-w-md mx-auto mb-4 items-center">
+              <div class="animate-float" style="animation-delay: 0.4s;">${getIslamicIllustrationSVG('lentera', 'w-20 h-20 sm:w-24 sm:h-24')}</div>
+              <div class="animate-float">${getIslamicIllustrationSVG('masjid', 'w-28 h-28 sm:w-36 sm:h-36')}</div>
+              <div class="animate-float" style="animation-delay: 0.8s;">${getIslamicIllustrationSVG('kabah', 'w-20 h-20 sm:w-24 sm:h-24')}</div>
+            </div>
+
+            <!-- Judul & Subjudul -->
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-navy-900 tracking-tight leading-tight mb-2">
+              ISLAMIC LEARNING <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">ADVENTURE</span>
+            </h1>
+            <h2 class="text-lg sm:text-2xl font-bold text-gold-600 mb-6">
+              Mengenal Rukun Islam dan Rukun Iman
+            </h2>
+
+            <!-- Kartu Identitas Pengembang & Sekolah -->
+            <div class="max-w-lg mx-auto bg-sky-50/90 border border-sky-200 rounded-2xl p-4 mb-7 text-sm sm:text-base text-navy-900 shadow-inner">
+              <p class="font-bold text-emerald-700">Dikembangkan oleh:</p>
+              <p class="text-lg font-extrabold text-navy-900">${APP_DATA.identitas.pengembang}</p>
+              <p class="font-semibold text-slate-600">${APP_DATA.identitas.sekolah} • Tahun ${APP_DATA.identitas.tahun}</p>
+            </div>
+
+            <!-- Tombol Aksi Utama -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button onclick="startAdventure()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-lg font-extrabold shadow-xl glow-gold transform hover:-translate-y-1 transition flex items-center justify-center gap-3">
+                <span>🚀</span> MULAI BELAJAR
+              </button>
+              <button onclick="ttsPlay(APP_DATA.salamNarasi)" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-base font-bold shadow-lg transform hover:-translate-y-1 transition flex items-center justify-center gap-2 border border-gold-400/50">
+                <span>🔊</span> Dengarkan Salam Pembuka
+              </button>
+            </div>
+
+            <!-- Tombol Petunjuk -->
+            <div class="mt-6">
+              <button onclick="openGuideModal()" class="text-sm font-semibold text-slate-500 hover:text-navy-900 underline underline-offset-4">
+                ℹ️ Baca Petunjuk Penggunaan Aplikasi
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startAdventure() {
+      ttsPlay("Selamat datang di Menu Utama Islamic Learning Adventure. Silakan pilih salah satu dari tujuh petualangan belajar yang tersedia!");
+      navigateTo('menu');
+    }
+
+    /* =========================================================================
+       7. MENU UTAMA (7 KARTU INTERAKTIF + BADGE & PROGRES)
+       ========================================================================= */
+    function renderMainMenu() {
+      const sambutanText = "Halo sahabat pelajar SMP Negeri Satu Atap 3 Kalianda! Kamu berada di Menu Utama Islamic Learning Adventure. Pilih menu Materi, Simulasi, Praktikum, Game Edukatif, LKPD Digital, Evaluasi, atau Profil Pengembang.";
+      currentNarrationText = sambutanText;
+
+      const prog = calculateOverallProgress();
+      const menus = [
+        { id: 'materi', title: '1. MATERI', desc: 'Bab 1 Rukun Islam & Bab 2 Rukun Iman lengkap dengan ilustrasi dan audio.', icon: '📚', color: 'from-emerald-600 to-teal-600', stat: `${appState.completedMateri.length}/11 Selesai` },
+        { id: 'simulasi', title: '2. SIMULASI', desc: '6 simulasi interaktif menyusun urutan dan mencocokkan konsep Islami.', icon: '🧩', color: 'from-sky-600 to-blue-700', stat: `${appState.completedSimulasi.length}/6 Selesai` },
+        { id: 'praktikum', title: '3. PRAKTIKUM', desc: '6 lembar kegiatan praktikum mandiri & kelompok beserta refleksi.', icon: '🔬', color: 'from-indigo-600 to-navy-800', stat: `${appState.completedPraktikum.length}/6 Selesai` },
+        { id: 'game', title: '4. GAME', desc: '5 permainan edukatif seru dengan skor otomatis, timer, dan bintang!', icon: '🎮', color: 'from-amber-500 to-orange-600', stat: `${appState.completedGames.length}/5 Selesai` },
+        { id: 'lkpd', title: '5. LKPD DIGITAL', desc: 'Lembar Kerja Peserta Didik interaktif yang dapat diisi & dicetak rapi.', icon: '📝', color: 'from-teal-600 to-emerald-700', stat: appState.lkpdSaved ? 'Tersimpan' : 'Belum Diisi' },
+        { id: 'evaluasi', title: '6. EVALUASI', desc: '30 soal uji kompetensi (PG, Benar/Salah, Menjodohkan, & Uraian).', icon: '🏅', color: 'from-rose-600 to-pink-700', stat: appState.evalScore !== null ? `Nilai: ${appState.evalScore}` : 'Belum Dikerjakan' },
+        { id: 'pengembang', title: '7. PENGEMBANG', desc: 'Profil guru pengembang & informasi satuan pendidikan.', icon: '👨‍🏫', color: 'from-navy-800 to-slate-900', stat: 'SMPN Satap 3 Kalianda' }
+      ];
+
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
+          <!-- Banner Sambutan & Progres Belajar -->
+          <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 border border-gold-400/40 flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 text-center lg:text-left">
+              <span class="inline-block px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-bold border border-gold-400/30">
+                ✨ PETUALANGAN BELAJAR PAI KELAS VII
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold">Assalamualaikum, Sahabat Muslim!</h1>
+              <p class="text-sky-100 text-sm sm:text-base max-w-2xl">
+                Jelajahi ketujuh menu pembelajaran di bawah ini untuk memahami Rukun Islam dan Rukun Iman secara mendalam, interaktif, dan menyenangkan.
+              </p>
+              <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-2">
+                <button onclick="ttsPlay()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow">
+                  <span>🔊</span> Dengarkan Sambutan
+                </button>
+                <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-rose-600 text-white font-semibold text-xs sm:text-sm transition">
+                  🗑️ Reset Progres
+                </button>
+              </div>
+            </div>
+
+            <!-- Kartu Status Pencapaian -->
+            <div class="bg-navy-950/75 rounded-2xl p-5 border border-gold-400/30 w-full lg:w-96 shrink-0">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold text-sky-200 uppercase">Progres Petualangan</span>
+                <span class="text-sm font-extrabold text-gold-400">${prog}%</span>
+              </div>
+              <div class="w-full bg-navy-800 h-3 rounded-full overflow-hidden mb-4">
+                <div class="bg-gradient-to-r from-emerald-400 to-gold-400 h-3 rounded-full transition-all duration-500" style="width: ${prog}%"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-navy-800/90 p-2.5 rounded-xl">
+                  <div class="text-lg font-extrabold text-gold-400">${appState.points}</div>
+                  <div class="text-[11px] text-slate-300">Poin</div>
+                </div>
+                <div class="bg-navy-800/90 p-2.5 rounded-xl">
+                  <div class="text-lg font-extrabold text-amber-300">${appState.stars} ⭐</div>
+                  <div class="text-[11px] text-slate-300">Bintang</div>
+                </div>
+                <div class="bg-navy-800/90 p-2.5 rounded-xl">
+                  <div class="text-lg font-extrabold text-emerald-400">${appState.badges.length} 🎖️</div>
+                  <div class="text-[11px] text-slate-300">Badge</div>
+                </div>
+              </div>
+              ${appState.badges.length > 0 ? `
+                <div class="mt-3 pt-2 border-t border-white/10 flex flex-wrap gap-1.5">
+                  ${appState.badges.map(b => `<span class="px-2 py-0.5 rounded-md bg-gold-500/20 text-gold-300 text-[11px] font-semibold">🏅 ${b}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Grid 7 Kartu Menu Utama -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            ${menus.map(m => `
+              <button onclick="navigateTo('${m.id}')" class="group text-left bg-white rounded-3xl p-6 shadow-md hover:shadow-2xl border-2 border-slate-100 hover:border-gold-400 transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${m.color} text-white flex items-center justify-center text-3xl shadow-md group-hover:scale-110 transition">
+                      ${m.icon}
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-sky-50 text-navy-800 text-xs font-bold border border-sky-200">
+                      ${m.stat}
+                    </span>
+                  </div>
+                  <h3 class="text-xl font-extrabold text-navy-900 group-hover:text-emerald-700 transition mb-2">${m.title}</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">${m.desc}</p>
+                </div>
+                <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-emerald-600 group-hover:text-emerald-700">
+                  <span>Buka Menu</span>
+                  <span class="transform group-hover:translate-x-1 transition">➔</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. MENU 1: MATERI PEMBELAJARAN (BAB 1 RUKUN ISLAM & BAB 2 RUKUN IMAN)
+       ========================================================================= */
+    let activeBab = 1;
+    let activeTopicIndex = 0;
+
+    function renderMateriHub(selectedBab = null) {
+      if (selectedBab) {
+        activeBab = selectedBab;
+        activeTopicIndex = 0;
+      }
+      const list = activeBab === 1 ? APP_DATA.rukunIslam : APP_DATA.rukunIman;
+      const item = list[activeTopicIndex];
+
+      // Susun teks narasi lengkap untuk dibacakan oleh Web Speech API
+      let narasi = `${activeBab === 1 ? 'Bab 1 Rukun Islam' : 'Bab 2 Rukun Iman'}. Bagian ke-${item.urutan}: ${item.judul}. Pengertian: ${item.pengertian}. Penjelasan: ${item.penjelasan}. Hikmah: ${item.hikmah}`;
+      setNarration(narasi);
+
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+          <!-- Header Bab -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900">📚 Materi Pembelajaran Interaktif</h1>
+              <p class="text-slate-600 text-sm sm:text-base">Pilih Bab dan Topik di bawah ini, lalu klik tombol <strong>Play</strong> untuk mendengarkan narasi.</p>
+            </div>
+            <!-- Tab Bab 1 & Bab 2 -->
+            <div class="flex bg-navy-900 p-1.5 rounded-2xl shadow">
+              <button onclick="switchBab(1)" class="px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${activeBab === 1 ? 'bg-emerald-500 text-navy-950 shadow' : 'text-white hover:text-gold-300'}">
+                BAB 1: RUKUN ISLAM (5)
+              </button>
+              <button onclick="switchBab(2)" class="px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${activeBab === 2 ? 'bg-gold-400 text-navy-950 shadow' : 'text-white hover:text-gold-300'}">
+                BAB 2: RUKUN IMAN (6)
+              </button>
+            </div>
+          </div>
+
+          <!-- Pengantar Singkat Bab -->
+          <div class="bg-sky-50 border-l-4 border-emerald-600 rounded-2xl p-4 mb-6 text-sm sm:text-base text-navy-900">
+            ${activeBab === 1
+              ? '<strong>Pengantar Rukun Islam:</strong> Rukun Islam adalah lima pilar utama atau dasar amalan lahiriah yang wajib dilaksanakan oleh setiap umat Islam sebagai bukti ketundukan dan ketaatan kepada Allah Swt.'
+              : '<strong>Pengantar Rukun Iman:</strong> Iman menurut bahasa berarti percaya atau membenarkan. Menurut istilah, iman adalah meyakini dengan sepenuh hati, mengucapkan dengan lisan, dan mengamalkan dengan perbuatan terhadap enam pokok keyakinan dalam Islam.'}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Sidebar Daftar Submateri -->
+            <div class="lg:col-span-4 space-y-2.5">
+              ${list.map((topic, idx) => {
+                const isDone = appState.completedMateri.includes(topic.id);
+                const isActive = idx === activeTopicIndex;
+                return `
+                  <button onclick="selectTopic(${idx})" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${isActive ? 'bg-navy-900 text-white border-gold-400 shadow-lg' : 'bg-white text-navy-900 border-slate-200 hover:border-emerald-400'}">
+                    <div class="flex items-center gap-3">
+                      <span class="w-9 h-9 rounded-xl ${isActive ? 'bg-gold-400 text-navy-950' : 'bg-emerald-100 text-emerald-800'} font-extrabold flex items-center justify-center shrink-0">
+                        ${topic.urutan}
+                      </span>
+                      <span class="font-bold text-sm sm:text-base leading-snug">${topic.judul}</span>
+                    </div>
+                    <span class="text-lg shrink-0">${isDone ? '✅' : topic.ikon}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Konten Detail Materi -->
+            <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 space-y-6">
+              <!-- Header Topik & Ilustrasi -->
+              <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-slate-100">
+                <div class="bg-sky-50 p-4 rounded-3xl border border-sky-100 shrink-0">
+                  ${getIslamicIllustrationSVG(item.ilustrasi, 'w-28 h-28')}
+                </div>
+                <div class="text-center sm:text-left space-y-2">
+                  <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                    ${activeBab === 1 ? `Rukun Islam ke-${item.urutan}` : `Rukun Iman ke-${item.urutan}`}
+                  </span>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">${item.judul}</h2>
+                  <button onclick="ttsPlay()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-900 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold transition shadow">
+                    <span>🔊</span> Dengarkan Penjelasan Materi Ini
+                  </button>
+                </div>
+              </div>
+
+              <!-- Lafal Arab Khusus Syahadat -->
+              ${item.arab ? `
+                <div class="bg-gradient-to-br from-navy-900 to-emerald-950 text-white rounded-2xl p-6 text-center space-y-3 border-2 border-gold-400 shadow-inner">
+                  <p class="text-xs uppercase tracking-widest text-gold-400 font-bold">Lafal Dua Kalimat Syahadat</p>
+                  <p class="font-arabic text-2xl sm:text-4xl leading-loose text-gold-300" dir="rtl">${item.arab}</p>
+                  <p class="italic text-sky-200 text-sm sm:text-base font-medium">"${item.transliterasi}"</p>
+                  <p class="text-white text-sm sm:text-base bg-white/10 p-3 rounded-xl"><strong>Artinya:</strong> ${item.arti}</p>
+                </div>
+              ` : ''}
+
+              <!-- Pengertian & Penjelasan -->
+              <div class="space-y-4">
+                <div class="bg-emerald-50/70 p-5 rounded-2xl border border-emerald-200">
+                  <h3 class="font-extrabold text-emerald-900 text-lg mb-1">📌 Pengertian</h3>
+                  <p class="text-slate-700 leading-relaxed text-sm sm:text-base">${item.pengertian}</p>
+                </div>
+
+                <div>
+                  <h3 class="font-extrabold text-navy-900 text-lg mb-2">📖 Penjelasan Lengkap</h3>
+                  <p class="text-slate-700 leading-relaxed text-sm sm:text-base">${item.penjelasan}</p>
+                </div>
+
+                ${item.detailTambahan ? `
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${item.detailTambahan.map(d => `
+                      <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
+                        <h4 class="font-bold text-navy-900 text-sm mb-1">🔹 ${d.label}</h4>
+                        <p class="text-slate-700 text-xs sm:text-sm leading-relaxed">${d.isi}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                <!-- Contoh dalam Kehidupan Sehari-hari -->
+                <div class="bg-amber-50/80 p-5 rounded-2xl border border-amber-200">
+                  <h3 class="font-extrabold text-amber-900 text-lg mb-2">🌟 Contoh Penerapan dalam Kehidupan Sehari-hari</h3>
+                  <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-sm sm:text-base">
+                    ${item.contoh.map(c => `<li>${c}</li>`).join('')}
+                  </ul>
+                </div>
+
+                <!-- Hikmah & Rangkuman -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <h4 class="font-extrabold text-navy-900 mb-1">💎 Hikmah Mempelajari</h4>
+                    <p class="text-sm text-slate-700 leading-relaxed">${item.hikmah}</p>
+                  </div>
+                  <div class="bg-navy-900 text-white p-4 rounded-2xl">
+                    <h4 class="font-extrabold text-gold-400 mb-1">📝 Rangkuman Inti</h4>
+                    <p class="text-sm text-sky-100 leading-relaxed">${item.rangkuman}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kuis Singkat Pemahaman -->
+              <div class="bg-gradient-to-r from-sky-50 to-emerald-50 p-5 sm:p-6 rounded-2xl border-2 border-emerald-400">
+                <h3 class="font-extrabold text-navy-900 text-lg mb-2 flex items-center gap-2">
+                  <span>🎯</span> Kuis Singkat Cek Pemahaman
+                </h3>
+                <p class="text-slate-800 font-semibold mb-4 text-sm sm:text-base">${item.kuis.tanya}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="miniQuizOptions">
+                  ${item.kuis.opsi.map((op, i) => `
+                    <button onclick="checkMiniQuiz('${item.id}', ${i}, ${item.kuis.benar})" class="text-left p-3.5 rounded-xl bg-white hover:bg-navy-900 hover:text-white border border-slate-300 font-semibold text-sm transition shadow-sm">
+                      ${String.fromCharCode(65 + i)}. ${op}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="miniQuizFeedback" class="hidden mt-4 p-4 rounded-xl text-sm font-medium"></div>
+              </div>
+
+              <!-- Navigasi Antar Submateri -->
+              <div class="flex justify-between items-center pt-4 border-t border-slate-200">
+                <button onclick="prevTopic()" ${activeTopicIndex === 0 && activeBab === 1 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-navy-900 font-bold text-sm">
+                  ⬅️ Materi Sebelumnya
+                </button>
+                <button onclick="nextTopic()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+                  ${activeBab === 2 && activeTopicIndex === list.length - 1 ? 'Lanjut ke Simulasi ➡️' : 'Materi Selanjutnya ➡️'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchBab(bab) {
+      activeBab = bab;
+      activeTopicIndex = 0;
+      renderMateriHub();
+    }
+
+    function selectTopic(idx) {
+      activeTopicIndex = idx;
+      renderMateriHub();
+    }
+
+    function prevTopic() {
+      if (activeTopicIndex > 0) {
+        activeTopicIndex--;
+        renderMateriHub();
+      } else if (activeBab === 2) {
+        activeBab = 1;
+        activeTopicIndex = APP_DATA.rukunIslam.length - 1;
+        renderMateriHub();
+      }
+    }
+
+    function nextTopic() {
+      const list = activeBab === 1 ? APP_DATA.rukunIslam : APP_DATA.rukunIman;
+      if (activeTopicIndex < list.length - 1) {
+        activeTopicIndex++;
+        renderMateriHub();
+      } else if (activeBab === 1) {
+        activeBab = 2;
+        activeTopicIndex = 0;
+        renderMateriHub();
+      } else {
+        navigateTo('simulasi');
+      }
+    }
+
+    function checkMiniQuiz(topicId, chosenIdx, correctIdx) {
+      const list = activeBab === 1 ? APP_DATA.rukunIslam : APP_DATA.rukunIman;
+      const item = list.find(t => t.id === topicId);
+      const fb = document.getElementById('miniQuizFeedback');
+      fb.classList.remove('hidden');
+
+      if (chosenIdx === correctIdx) {
+        playSfx('correct');
+        fb.className = 'mt-4 p-4 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-900 border border-emerald-400';
+        fb.innerHTML = `🎉 <strong>Alhamdulillah, Jawabanmu Benar!</strong> ${item.kuis.bahas}`;
+        if (!appState.completedMateri.includes(topicId)) {
+          appState.completedMateri.push(topicId);
+          const badge = appState.completedMateri.length === 11 ? 'Penjelajah Ilmu Islam' : null;
+          addReward(20, 1, badge);
+        }
+      } else {
+        playSfx('wrong');
+        fb.className = 'mt-4 p-4 rounded-xl text-sm font-semibold bg-rose-100 text-rose-900 border border-rose-400';
+        fb.innerHTML = `💡 <strong>Belum Tepat, Ayo Coba Lagi!</strong> Baca kembali bagian penjelasan di atas ya.`;
+      }
+    }
+
+    /* =========================================================================
+       9. MENU 2: SIMULASI INTERAKTIF (DRAG & DROP + KLIK ALTERNATIF)
+       ========================================================================= */
+    let activeSimIndex = 0;
+    let simUserOrder = [];
+    let simSelectedLeft = null;
+    let simMatchedPairs = {};
+    let simCatAssign = {};
+    let draggedIndex = null;
+
+    function renderSimulasiHub(idx = null) {
+      if (idx !== null) activeSimIndex = idx;
+      const sim = APP_DATA.simulasiList[activeSimIndex];
+      setNarration(`${sim.judul}. ${sim.instruksi}`);
+
+      // Inisialisasi state simulasi saat pertama dibuka
+      if (sim.tipe === 'urut') {
+        simUserOrder = [...sim.items].sort(() => Math.random() - 0.5);
+      } else if (sim.tipe === 'cocok') {
+        simSelectedLeft = null;
+        simMatchedPairs = {};
+      } else if (sim.tipe === 'kategori') {
+        simCatAssign = {};
+      }
+
+      drawSimulasiUI();
+    }
+
+    function drawSimulasiUI() {
+      const sim = APP_DATA.simulasiList[activeSimIndex];
+      const container = document.getElementById('appContainer');
+
+      let interactiveArea = '';
+      if (sim.tipe === 'urut') {
+        interactiveArea = `
+          <div class="space-y-3" id="sortableContainer">
+            ${simUserOrder.map((it, idx) => `
+              <div draggable="true"
+                   ondragstart="handleDragStart(${idx})"
+                   ondragover="handleDragOver(event)"
+                   ondrop="handleDrop(${idx})"
+                   class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 hover:border-navy-800 flex items-center justify-between gap-3 cursor-move shadow-sm transition">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-navy-900 text-gold-400 font-extrabold flex items-center justify-center text-sm">${idx + 1}</span>
+                  <span class="font-bold text-navy-900 text-sm sm:text-base">${it.text.replace(/^\d+\.\s*/, '')}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="moveOrderItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Geser Naik" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-600 hover:text-white disabled:opacity-30 border border-slate-300 text-xs font-bold">▲</button>
+                  <button onclick="moveOrderItem(${idx}, 1)" ${idx === simUserOrder.length - 1 ? 'disabled' : ''} title="Geser Turun" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-600 hover:text-white disabled:opacity-30 border border-slate-300 text-xs font-bold">▼</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <p class="text-xs text-slate-500 mt-2">💡 Tips: Seret kartu ke atas/bawah atau tekan tombol panah ▲ / ▼ untuk mengurutkan.</p>
+        `;
+      } else if (sim.tipe === 'cocok') {
+        const rightItems = [...sim.pairs].sort((a, b) => a.kanan.localeCompare(b.kanan));
+        interactiveArea = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2.5">
+              <h4 class="font-extrabold text-navy-900 text-sm uppercase tracking-wider">1. Pilih Rukun Iman:</h4>
+              ${sim.pairs.map(p => {
+                const isMatched = !!simMatchedPairs[p.id];
+                const isSelected = simSelectedLeft === p.id;
+                return `
+                  <button onclick="selectMatchLeft('${p.id}')" ${isMatched ? 'disabled' : ''}
+                    class="w-full text-left p-4 rounded-2xl border-2 font-bold text-sm sm:text-base transition ${
+                      isMatched ? 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-80' :
+                      isSelected ? 'bg-navy-900 border-gold-400 text-white shadow-lg' :
+                      'bg-white border-slate-200 hover:border-navy-800 text-navy-900'
+                    }">
+                    ${isMatched ? '✅ ' : '🔹 '} ${p.kiri}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="space-y-2.5">
+              <h4 class="font-extrabold text-navy-900 text-sm uppercase tracking-wider">2. Klik Penjelasan yang Sesuai:</h4>
+              ${rightItems.map(p => {
+                const alreadyUsed = Object.values(simMatchedPairs).includes(p.id);
+                return `
+                  <button onclick="selectMatchRight('${p.id}')" ${alreadyUsed ? 'disabled' : ''}
+                    class="w-full text-left p-4 rounded-2xl border-2 text-xs sm:text-sm font-medium transition ${
+                      alreadyUsed ? 'bg-emerald-50 border-emerald-400 text-emerald-800 opacity-75' :
+                      'bg-sky-50/70 border-sky-200 hover:border-emerald-500 text-slate-800'
+                    }">
+                    ${p.kanan}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (sim.tipe === 'kategori') {
+        interactiveArea = `
+          <div class="space-y-3">
+            ${sim.items.map(it => {
+              const val = simCatAssign[it.id] || '';
+              return `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <span class="font-bold text-navy-900 text-sm sm:text-base">${it.text}</span>
+                  <div class="flex gap-2 shrink-0">
+                    <button onclick="assignSimCat('${it.id}', 'A')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition ${val === 'A' ? 'bg-emerald-600 text-white border-emerald-700 shadow' : 'bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50'}">
+                      ${sim.kategoriA.split(' ')[0]} ✅
+                    </button>
+                    <button onclick="assignSimCat('${it.id}', 'B')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition ${val === 'B' ? 'bg-rose-600 text-white border-rose-700 shadow' : 'bg-white text-rose-800 border-rose-300 hover:bg-rose-50'}">
+                      ${sim.kategoriB.split(' ')[0]} ❌
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">
+          <div class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900">🧩 Simulasi Interaktif Islami</h1>
+            <p class="text-slate-600 text-sm sm:text-base">Pilih salah satu dari 6 simulasi di bawah ini untuk menguji pemahaman praktikmu.</p>
+          </div>
+
+          <!-- Navigasi 6 Simulasi -->
+          <div class="flex flex-wrap gap-2 mb-6">
+            ${APP_DATA.simulasiList.map((s, idx) => {
+              const done = appState.completedSimulasi.includes(s.id);
+              return `
+                <button onclick="renderSimulasiHub(${idx})" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition ${
+                  idx === activeSimIndex ? 'bg-navy-900 text-gold-400 border-gold-400 shadow' : 'bg-white text-navy-900 border-slate-200 hover:border-emerald-400'
+                }">
+                  Simulasi ${idx + 1} ${done ? '✅' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Kartu Simulasi Aktif -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">${sim.judul}</h2>
+                <p class="text-slate-600 text-sm mt-1">${sim.instruksi}</p>
+              </div>
+              <button onclick="ttsPlay()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 self-start">
+                🔊 Bacakan Petunjuk
+              </button>
+            </div>
+
+            ${interactiveArea}
+
+            <!-- Tombol Periksa & Ulangi -->
+            <div class="flex flex-wrap items-center gap-3 pt-4 border-t">
+              <button onclick="checkSimulasiAnswer()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-lg">
+                ✔️ Periksa Jawaban
+              </button>
+              <button onclick="renderSimulasiHub(${activeSimIndex})" class="px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-navy-900 font-bold text-sm sm:text-base">
+                🔄 Ulangi Simulasi
+              </button>
+            </div>
+
+            <div id="simFeedbackBox" class="hidden p-5 rounded-2xl"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleDragStart(idx) { draggedIndex = idx; }
+    function handleDragOver(e) { e.preventDefault(); }
+    function handleDrop(targetIdx) {
+      if (draggedIndex === null || draggedIndex === targetIdx) return;
+      const moved = simUserOrder.splice(draggedIndex, 1)[0];
+      simUserOrder.splice(targetIdx, 0, moved);
+      draggedIndex = null;
+      drawSimulasiUI();
+    }
+    function moveOrderItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= simUserOrder.length) return;
+      const temp = simUserOrder[idx];
+      simUserOrder[idx] = simUserOrder[target];
+      simUserOrder[target] = temp;
+      drawSimulasiUI();
+    }
+    function selectMatchLeft(id) {
+      simSelectedLeft = id;
+      drawSimulasiUI();
+    }
+    function selectMatchRight(rightId) {
+      if (!simSelectedLeft) {
+        showModal('👆', 'Pilih Bagian Kiri Dulu', 'Klik salah satu Rukun Iman di kolom sebelah kiri terlebih dahulu, lalu klik pasangannya di kolom kanan.', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold">Siap</button>`);
+        return;
+      }
+      if (simSelectedLeft === rightId) {
+        playSfx('correct');
+        simMatchedPairs[simSelectedLeft] = rightId;
+        simSelectedLeft = null;
+        drawSimulasiUI();
+      } else {
+        playSfx('wrong');
+        showModal('💡', 'Pasangan Belum Tepat', 'Penjelasan tersebut belum sesuai dengan Rukun Iman yang kamu pilih. Coba perhatikan kata kuncinya dan pilih lagi!', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-navy-950 font-bold">Coba Lagi</button>`);
+      }
+    }
+    function assignSimCat(itemId, cat) {
+      simCatAssign[itemId] = cat;
+      drawSimulasiUI();
+    }
+
+    function checkSimulasiAnswer() {
+      const sim = APP_DATA.simulasiList[activeSimIndex];
+      const fb = document.getElementById('simFeedbackBox');
+      let isAllCorrect = false;
+      let scoreText = '';
+
+      if (sim.tipe === 'urut') {
+        let correctCount = 0;
+        simUserOrder.forEach((it, idx) => {
+          if (it.benarUrutan === idx + 1) correctCount++;
+        });
+        isAllCorrect = correctCount === sim.items.length;
+        scoreText = `Skor Urutan Benar: ${correctCount} dari ${sim.items.length}`;
+      } else if (sim.tipe === 'cocok') {
+        const matchedCount = Object.keys(simMatchedPairs).length;
+        isAllCorrect = matchedCount === sim.pairs.length;
+        scoreText = `Pasangan Benar: ${matchedCount} dari ${sim.pairs.length}`;
+      } else if (sim.tipe === 'kategori') {
+        let correctCount = 0;
+        sim.items.forEach(it => {
+          if (simCatAssign[it.id] === it.kat) correctCount++;
+        });
+        isAllCorrect = correctCount === sim.items.length;
+        scoreText = `Klasifikasi Benar: ${correctCount} dari ${sim.items.length}`;
+      }
+
+      fb.classList.remove('hidden');
+      if (isAllCorrect) {
+        playSfx('correct');
+        fb.className = 'p-5 rounded-2xl bg-emerald-100 border-2 border-emerald-500 text-emerald-950 space-y-2';
+        fb.innerHTML = `
+          <div class="text-lg font-extrabold">🎉 Luar Biasa! Semua Jawaban Benar (${scoreText})</div>
+          <p class="text-sm leading-relaxed"><strong>Pembahasan:</strong> ${sim.penjelasan}</p>
+        `;
+        if (!appState.completedSimulasi.includes(sim.id)) {
+          appState.completedSimulasi.push(sim.id);
+          const badge = appState.completedSimulasi.length === 6 ? 'Master Simulasi Islami' : null;
+          addReward(30, 2, badge);
+        }
+      } else {
+        playSfx('wrong');
+        fb.className = 'p-5 rounded-2xl bg-amber-100 border-2 border-amber-500 text-amber-950 space-y-2';
+        fb.innerHTML = `
+          <div class="text-lg font-extrabold">⚠️ Masih Ada yang Perlu Diperbaiki (${scoreText})</div>
+          <p class="text-sm">Periksa kembali susunan atau pilihanmu, lalu tekan tombol <strong>Periksa Jawaban</strong> lagi ya!</p>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       10. MENU 3: PRAKTIKUM (6 KEGIATAN PRAKTIKUM LENGKAP)
+       ========================================================================= */
+    let activePrakIndex = 0;
+
+    function renderPraktikumHub(idx = null) {
+      if (idx !== null) activePrakIndex = idx;
+      const prak = APP_DATA.praktikumList[activePrakIndex];
+      setNarration(`${prak.judul}. Tujuan praktikum: ${prak.tujuan}. Petunjuk kegiatan: ${prak.petunjuk}`);
+
+      // Ambil catatan tersimpan jika ada
+      let savedNotes = {};
+      try {
+        savedNotes = JSON.parse(localStorage.getItem('ila_praktikum_notes') || '{}');
+      } catch (e) {}
+      const curNote = savedNotes[prak.id] || { pengamatan: '', jawaban: '', refleksi: '', kesimpulan: '' };
+
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">
+          <div class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900">🔬 Panduan Praktikum PAI</h1>
+            <p class="text-slate-600 text-sm sm:text-base">Laksanakan 6 kegiatan praktikum mandiri atau kelompok dan catat hasil pengamatanmu.</p>
+          </div>
+
+          <!-- Tab 6 Praktikum -->
+          <div class="flex flex-wrap gap-2 mb-6">
+            ${APP_DATA.praktikumList.map((p, i) => {
+              const done = appState.completedPraktikum.includes(p.id);
+              return `
+                <button onclick="renderPraktikumHub(${i})" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition ${
+                  i === activePrakIndex ? 'bg-indigo-700 text-white border-gold-400 shadow' : 'bg-white text-navy-900 border-slate-200 hover:border-indigo-400'
+                }">
+                  Praktikum ${i + 1} ${done ? '✅' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">${prak.judul}</h2>
+              <button onclick="ttsPlay()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-emerald-600 text-white text-xs font-bold shrink-0 self-start">
+                🔊 Bacakan Panduan
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                <h3 class="font-extrabold text-emerald-900 text-sm mb-1">🎯 Tujuan Praktikum</h3>
+                <p class="text-sm text-slate-700">${prak.tujuan}</p>
+              </div>
+              <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
+                <h3 class="font-extrabold text-navy-900 text-sm mb-1">🧰 Alat dan Bahan</h3>
+                <p class="text-sm text-slate-700">${prak.alat}</p>
+              </div>
+            </div>
+
+            <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+              <h3 class="font-extrabold text-amber-900 text-sm mb-1">📌 Petunjuk Kegiatan</h3>
+              <p class="text-sm text-slate-700">${prak.petunjuk}</p>
+            </div>
+
+            <div>
+              <h3 class="font-extrabold text-navy-900 text-base mb-2">👣 Langkah Kerja</h3>
+              <ol class="list-decimal pl-5 space-y-1.5 text-sm sm:text-base text-slate-700">
+                ${prak.langkah.map(l => `<li>${l}</li>`).join('')}
+              </ol>
+            </div>
+
+            <!-- Form Isian Praktikum -->
+            <div class="space-y-4 pt-4 border-t border-slate-200">
+              <div>
+                <label class="block font-extrabold text-navy-900 text-sm mb-1.5">1. ${prak.pengamatanLabel}</label>
+                <textarea id="prakObs" rows="3" placeholder="Tuliskan hasil pengamatanmu di sini..." class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-sm">${curNote.pengamatan}</textarea>
+              </div>
+              <div>
+                <label class="block font-extrabold text-navy-900 text-sm mb-1.5">2. Pertanyaan Analisis: ${prak.pertanyaan}</label>
+                <textarea id="prakAns" rows="2" placeholder="Tuliskan jawaban analisismu..." class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-sm">${curNote.jawaban}</textarea>
+              </div>
+              <div>
+                <label class="block font-extrabold text-navy-900 text-sm mb-1.5">3. Refleksi Diri: ${prak.refleksi}</label>
+                <textarea id="prakRef" rows="2" placeholder="Tuliskan refleksi dirimu..." class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-sm">${curNote.refleksi}</textarea>
+              </div>
+              <div>
+                <label class="block font-extrabold text-navy-900 text-sm mb-1.5">4. Kesimpulan Praktikum:</label>
+                <textarea id="prakCon" rows="2" placeholder="Tuliskan kesimpulan akhir dari kegiatan praktikum ini..." class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-sm">${curNote.kesimpulan}</textarea>
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <button onclick="savePraktikumNote('${prak.id}')" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">
+                  💾 Simpan Laporan Praktikum
+                </button>
+                <button onclick="window.print()" class="px-5 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm">
+                  🖨️ Cetak Laporan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function savePraktikumNote(prakId) {
+      const data = {
+        pengamatan: document.getElementById('prakObs').value.trim(),
+        jawaban: document.getElementById('prakAns').value.trim(),
+        refleksi: document.getElementById('prakRef').value.trim(),
+        kesimpulan: document.getElementById('prakCon').value.trim()
+      };
+      if (!data.pengamatan || !data.kesimpulan) {
+        showModal('⚠️', 'Isian Belum Lengkap', 'Silakan isi minimal bagian Hasil Pengamatan dan Kesimpulan sebelum menyimpan laporan praktikum.', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold">Baik</button>`);
+        return;
+      }
+      try {
+        const all = JSON.parse(localStorage.getItem('ila_praktikum_notes') || '{}');
+        all[prakId] = data;
+        localStorage.setItem('ila_praktikum_notes', JSON.stringify(all));
+      } catch (e) {}
+
+      if (!appState.completedPraktikum.includes(prakId)) {
+        appState.completedPraktikum.push(prakId);
+        const badge = appState.completedPraktikum.length === 6 ? 'Praktisi Muda PAI' : null;
+        addReward(35, 2, badge);
+      }
+      playSfx('correct');
+      showModal('🎉', 'Laporan Praktikum Tersimpan!', 'Hasil pengamatan, jawaban, refleksi, dan kesimpulan praktikum kamu berhasil disimpan.', `<button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold">Lanjutkan</button>`);
+    }
+
+    /* =========================================================================
+       11. MENU 4: GAME EDUKATIF (5 GAME BERFUNGSI PENUH)
+       ========================================================================= */
+    let activeGame = 0; // 0 = menu game, 1..5 = game aktif
+    let gameTimerInterval = null;
+
+    function renderGameHub(gameNum = 0) {
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+      activeGame = gameNum;
+
+      if (activeGame === 0) {
+        setNarration("Selamat datang di Arena Game Edukatif Islami! Pilih salah satu dari lima permainan seru untuk mengasah pengetahuanmu tentang Rukun Islam dan Rukun Iman.");
+        const games = [
+          { id: 1, title: "Game 1: Puzzle Rukun Islam", desc: "Susun kelima pilar Rukun Islam secara cepat dan tepat sebelum waktu habis!", icon: "🧱", color: "from-emerald-600 to-teal-700" },
+          { id: 2, title: "Game 2: Pasangkan Rukun Iman", desc: "Temukan pasangan kartu Rukun Iman dan artinya dengan ketepatan tinggi.", icon: "🃏", color: "from-sky-600 to-blue-700" },
+          { id: 3, title: "Game 3: Kuis Kilat PAI", desc: "Jawab 8 pertanyaan pilihan ganda dalam hitungan detik untuk meraih skor maksimal!", icon: "⚡", color: "from-amber-500 to-orange-600" },
+          { id: 4, title: "Game 4: Petualangan Islami (Level 1-5)", desc: "Taklukkan 5 pos rintangan perjalanan ilmu dari Level 1 hingga Level 5!", icon: "🗺️", color: "from-indigo-600 to-navy-900" },
+          { id: 5, title: "Game 5: Tantangan Benar atau Salah", desc: "Uji kecepatan berpikir menentukan kebenaran pernyataan Rukun Islam & Iman.", icon: "⚖️", color: "from-rose-600 to-pink-700" }
+        ];
+
+        const container = document.getElementById('appContainer');
+        container.innerHTML = `
+          <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">
+            <div class="mb-6">
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900">🎮 Arena Game Edukatif Islami</h1>
+              <p class="text-slate-600 text-sm sm:text-base">Bermain sambil belajar! Kumpulkan skor tinggi dan bintang penghargaan di setiap permainan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${games.map(g => {
+                const done = appState.completedGames.includes('game' + g.id);
+                return `
+                  <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-slate-100 hover:border-gold-400 flex flex-col justify-between transition">
+                    <div>
+                      <div class="flex justify-between items-center mb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${g.color} text-white flex items-center justify-center text-3xl shadow">
+                          ${g.icon}
+                        </div>
+                        ${done ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">⭐ Selesai</span>' : ''}
+                      </div>
+                      <h3 class="text-xl font-extrabold text-navy-900 mb-2">${g.title}</h3>
+                      <p class="text-sm text-slate-600 mb-6">${g.desc}</p>
+                    </div>
+                    <button onclick="startGame(${g.id})" class="w-full py-3 rounded-2xl bg-navy-900 hover:bg-emerald-600 text-white font-extrabold text-sm transition shadow">
+                      ▶ Mainkan Sekarang
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function startGame(num) {
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+      activeGame = num;
+      if (num === 1) initGame1Puzzle();
+      else if (num === 2) initGame2Match();
+      else if (num === 3) initGame3QuickQuiz();
+      else if (num === 4) initGame4Adventure();
+      else if (num === 5) initGame5TrueFalse();
+    }
+
+    function renderGameResultScreen(gameNum, title, score, maxScore, starsEarned, message) {
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+      const gameKey = 'game' + gameNum;
+      if (!appState.completedGames.includes(gameKey)) {
+        appState.completedGames.push(gameKey);
+        const badge = appState.completedGames.length === 5 ? 'Juara Petualangan Game' : null;
+        addReward(score, starsEarned, badge);
+      }
+      playSfx('correct');
+
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-xl mx-auto w-full px-4 py-10">
+          <div class="bg-white rounded-[2rem] p-8 shadow-2xl border-4 border-gold-400 text-center space-y-5">
+            <div class="text-5xl">🏆</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900">Hasil ${title}</h2>
+            <div class="flex justify-center gap-2 text-3xl">
+              ${'⭐'.repeat(starsEarned)}${'☆'.repeat(Math.max(0, 3 - starsEarned))}
+            </div>
+            <div class="bg-sky-50 rounded-2xl p-4 border border-sky-200">
+              <p class="text-xs font-bold text-slate-500 uppercase">Skor Akhir Kamu</p>
+              <p class="text-4xl font-extrabold text-emerald-600">${score} <span class="text-lg text-slate-400">/ ${maxScore}</span></p>
+            </div>
+            <p class="text-slate-700 text-sm sm:text-base font-medium">${message}</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+              <button onclick="startGame(${gameNum})" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">
+                🔄 Bermain Kembali
+              </button>
+              <button onclick="renderGameHub(0)" class="px-6 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm">
+                🎮 Pilih Game Lain
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* GAME 1: PUZZLE RUKUN ISLAM */
+    let g1Pool = [];
+    let g1Slots = [null, null, null, null, null];
+    let g1Time = 60;
+
+    function initGame1Puzzle() {
+      setNarration("Game 1: Puzzle Rukun Islam. Klik kartu Rukun Islam yang acak untuk menyusunnya ke dalam slot urutan pertama hingga kelima sebelum waktu habis!");
+      g1Pool = [
+        { id: 1, text: "Mengucapkan Dua Kalimat Syahadat" },
+        { id: 2, text: "Mendirikan Salat" },
+        { id: 3, text: "Menunaikan Zakat" },
+        { id: 4, text: "Berpuasa pada Bulan Ramadan" },
+        { id: 5, text: "Menunaikan Ibadah Haji bagi yang Mampu" }
+      ].sort(() => Math.random() - 0.5);
+      g1Slots = [null, null, null, null, null];
+      g1Time = 60;
+
+      renderGame1UI();
+      gameTimerInterval = setInterval(() => {
+        g1Time--;
+        const tEl = document.getElementById('g1Timer');
+        if (tEl) tEl.textContent = g1Time + 'd';
+        if (g1Time <= 0) {
+          clearInterval(gameTimerInterval);
+          renderGameResultScreen(1, "Puzzle Rukun Islam", 40, 100, 1, "Waktu habis! Terus berlatih menghafal urutan lima Rukun Islam ya.");
+        }
+      }, 1000);
+    }
+
+    function renderGame1UI() {
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-4xl mx-auto w-full px-4 py-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-emerald-500 space-y-6">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-4">
+              <div>
+                <span class="text-xs font-extrabold text-emerald-700 uppercase">Level 1 • Susun Pilar</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">🧱 Puzzle Rukun Islam</h2>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-sm">⏱️ <span id="g1Timer">${g1Time}d</span></span>
+                <button onclick="renderGameHub(0)" class="px-3 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">Keluar</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Slot Target 1-5 -->
+              <div class="space-y-2.5">
+                <h3 class="font-bold text-sm text-navy-900">Susunan Rukun Islam (Klik slot untuk melepas):</h3>
+                ${g1Slots.map((slot, idx) => `
+                  <button onclick="removeG1Slot(${idx})" class="w-full p-3.5 rounded-2xl border-2 border-dashed ${slot ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold' : 'bg-slate-50 border-slate-300 text-slate-400'} text-left flex items-center gap-3 text-sm">
+                    <span class="w-7 h-7 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center font-extrabold text-xs">${idx + 1}</span>
+                    <span>${slot ? slot.text : 'Klik kartu di kanan untuk mengisi...'}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Kartu Acak -->
+              <div class="space-y-2.5">
+                <h3 class="font-bold text-sm text-navy-900">Pilihan Kartu (Klik untuk memasukkan):</h3>
+                ${g1Pool.map(card => {
+                  const used = g1Slots.some(s => s && s.id === card.id);
+                  return `
+                    <button onclick="pickG1Card(${card.id})" ${used ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition ${used ? 'opacity-30 bg-slate-100 border-slate-200' : 'bg-sky-50 hover:bg-navy-900 hover:text-white border-sky-300 text-navy-900 shadow-sm'}">
+                      🧩 ${card.text}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="pt-4 border-t flex justify-end">
+              <button onclick="submitGame1()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg">
+                ✔️ Selesai & Cek Susunan
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function pickG1Card(id) {
+      const emptyIdx = g1Slots.findIndex(s => s === null);
+      if (emptyIdx === -1) return;
+      const card = g1Pool.find(c => c.id === id);
+      g1Slots[emptyIdx] = card;
+      renderGame1UI();
+    }
+    function removeG1Slot(idx) {
+      g1Slots[idx] = null;
+      renderGame1UI();
+    }
+    function submitGame1() {
+      if (g1Slots.some(s => s === null)) {
+        showModal('⚠️', 'Belum Lengkap', 'Isi kelima kotak urutan Rukun Islam terlebih dahulu ya!', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold">Oke</button>`);
+        return;
+      }
+      let benar = 0;
+      g1Slots.forEach((s, i) => { if (s.id === i + 1) benar++; });
+      const score = benar * 20;
+      const stars = benar === 5 ? 3 : benar >= 3 ? 2 : 1;
+      const msg = benar === 5 ? "Hebat! Kamu menyusun seluruh Rukun Islam secara berurutan dengan sempurna!" : `Kamu berhasil menyusun ${benar} dari 5 Rukun Islam dengan benar. Ayo coba lagi untuk meraih 3 bintang!`;
+      renderGameResultScreen(1, "Puzzle Rukun Islam", score, 100, stars, msg);
+    }
+
+    /* GAME 2: PASANGKAN RUKUN IMAN */
+    let g2SelA = null;
+    let g2Matched = [];
+    let g2Score = 0;
+
+    function initGame2Match() {
+      setNarration("Game 2: Pasangkan Rukun Iman. Klik kartu Rukun Iman dan pasangannya yang sesuai untuk mendapatkan skor penuh!");
+      g2SelA = null;
+      g2Matched = [];
+      g2Score = 0;
+      renderGame2UI();
+    }
+
+    function renderGame2UI() {
+      const pairs = [
+        { id: 1, a: "Iman kepada Allah Swt.", b: "Meyakini keesaan Pencipta alam semesta" },
+        { id: 2, a: "Iman kepada Malaikat", b: "Makhluk gaib dari cahaya yang selalu taat" },
+        { id: 3, a: "Iman kepada Kitab Allah", b: "Wahyu Taurat, Zabur, Injil, dan Al-Qur'an" },
+        { id: 4, a: "Iman kepada Rasul Allah", b: "Utusan Allah pembawa kabar gembira" },
+        { id: 5, a: "Iman kepada Hari Akhir", b: "Hari kiamat dan pembalasan amal" },
+        { id: 6, a: "Iman kepada Qada & Qadar", b: "Ketetapan dan takdir Allah Swt." }
+      ];
+      const shuffledB = [...pairs].sort((x, y) => x.b.localeCompare(y.b));
+
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-5xl mx-auto w-full px-4 py-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-sky-500 space-y-6">
+            <div class="flex justify-between items-center border-b pb-4">
+              <div>
+                <span class="text-xs font-extrabold text-sky-600 uppercase">Level 2 • Ketepatan Konsep</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">🃏 Pasangkan Rukun Iman</h2>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-sm">Skor: ${g2Score}</span>
+                <button onclick="renderGameHub(0)" class="px-3 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">Keluar</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-2.5">
+                <p class="font-bold text-xs text-slate-500 uppercase">Pilih Kartu Rukun Iman:</p>
+                ${pairs.map(p => {
+                  const done = g2Matched.includes(p.id);
+                  const active = g2SelA === p.id;
+                  return `
+                    <button onclick="pickG2A(${p.id})" ${done ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition ${
+                      done ? 'bg-emerald-100 border-emerald-500 text-emerald-900' :
+                      active ? 'bg-navy-900 text-gold-400 border-gold-400 shadow' :
+                      'bg-white hover:border-sky-500 border-slate-200 text-navy-900'
+                    }">
+                      ${done ? '✅' : '🌟'} ${p.a}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="space-y-2.5">
+                <p class="font-bold text-xs text-slate-500 uppercase">Pilih Pengertiannya:</p>
+                ${shuffledB.map(p => {
+                  const done = g2Matched.includes(p.id);
+                  return `
+                    <button onclick="pickG2B(${p.id})" ${done ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-left text-sm font-medium transition ${
+                      done ? 'bg-emerald-50 border-emerald-400 text-emerald-800' :
+                      'bg-sky-50 hover:bg-sky-100 border-sky-200 text-slate-800'
+                    }">
+                      ${p.b}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function pickG2A(id) { g2SelA = id; renderGame2UI(); }
+    function pickG2B(id) {
+      if (!g2SelA) return;
+      if (g2SelA === id) {
+        playSfx('correct');
+        g2Matched.push(id);
+        g2Score += 20;
+        g2SelA = null;
+        if (g2Matched.length === 6) {
+          renderGameResultScreen(2, "Pasangkan Rukun Iman", Math.min(100, g2Score), 100, 3, "MasyaAllah! Keenam Rukun Iman berhasil kamu pasangkan dengan tepat!");
+        } else {
+          renderGame2UI();
+        }
+      } else {
+        playSfx('wrong');
+        g2Score = Math.max(0, g2Score - 5);
+        showModal('💪', 'Tetap Semangat!', 'Pasangan tersebut belum cocok. Perhatikan kembali makna setiap Rukun Iman ya!', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-navy-950 font-bold">Coba Lagi</button>`);
+        renderGame2UI();
+      }
+    }
+
+    /* GAME 3: KUIS KILAT */
+    let g3Idx = 0;
+    let g3Score = 0;
+    let g3Time = 15;
+    const g3Questions = [
+      { q: "Rukun Islam yang ketiga adalah...", o: ["Salat", "Zakat", "Puasa", "Haji"], a: 1 },
+      { q: "Malaikat yang bertugas meniup sangkakala adalah...", o: ["Jibril", "Mikail", "Israfil", "Izrail"], a: 2 },
+      { q: "Kitab suci yang diturunkan kepada Nabi Daud a.s. adalah...", o: ["Taurat", "Zabur", "Injil", "Al-Qur'an"], a: 1 },
+      { q: "Sifat wajib rasul yang berarti jujur adalah...", o: ["Siddiq", "Amanah", "Tablig", "Fatanah"], a: 0 },
+      { q: "Salat wajib yang berjumlah 3 rakaat adalah...", o: ["Subuh", "Zuhur", "Asar", "Magrib"], a: 3 },
+      { q: "Rukun Iman yang kelima adalah iman kepada...", o: ["Kitab Allah", "Rasul Allah", "Hari Akhir", "Qada & Qadar"], a: 2 }
+    ];
+
+    function initGame3QuickQuiz() {
+      setNarration("Game 3: Kuis Kilat! Jawab setiap pertanyaan secepat mungkin sebelum waktu 15 detik habis!");
+      g3Idx = 0;
+      g3Score = 0;
+      startG3Question();
+    }
+
+    function startG3Question() {
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+      if (g3Idx >= g3Questions.length) {
+        const stars = g3Score >= 100 ? 3 : g3Score >= 60 ? 2 : 1;
+        renderGameResultScreen(3, "Kuis Kilat PAI", g3Score, 120, stars, "Kuis kilat selesai! Kecepatan dan ketepatanmu dalam menjawab sangat membanggakan.");
+        return;
+      }
+      g3Time = 15;
+      renderG3UI();
+      gameTimerInterval = setInterval(() => {
+        g3Time--;
+        const el = document.getElementById('g3Timer');
+        if (el) el.textContent = g3Time + 'd';
+        if (g3Time <= 0) {
+          g3Idx++;
+          startG3Question();
+        }
+      }, 1000);
+    }
+
+    function renderG3UI() {
+      const item = g3Questions[g3Idx];
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto w-full px-4 py-8">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-amber-500 space-y-6">
+            <div class="flex justify-between items-center border-b pb-4">
+              <span class="font-extrabold text-amber-600 text-sm">⚡ Soal ${g3Idx + 1} / ${g3Questions.length}</span>
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl bg-rose-100 text-rose-800 font-extrabold text-sm">⏱️ <span id="g3Timer">${g3Time}d</span></span>
+                <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-sm">Skor: ${g3Score}</span>
+              </div>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-extrabold text-navy-900">${item.q}</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${item.o.map((opt, i) => `
+                <button onclick="answerG3(${i})" class="p-4 rounded-2xl bg-sky-50 hover:bg-navy-900 hover:text-white border-2 border-sky-200 font-bold text-left text-sm sm:text-base transition">
+                  ${String.fromCharCode(65 + i)}. ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerG3(chosen) {
+      clearInterval(gameTimerInterval);
+      if (chosen === g3Questions[g3Idx].a) {
+        playSfx('correct');
+        g3Score += 20;
+      } else {
+        playSfx('wrong');
+      }
+      g3Idx++;
+      startG3Question();
+    }
+
+    /* GAME 4: PETUALANGAN ISLAMI (LEVEL 1 - 5) */
+    let g4Level = 1;
+    let g4Score = 0;
+    const g4Levels = [
+      { lvl: 1, place: "Gerbang Masjid Nabawi", q: "Sebelum memasuki gerbang keislaman, seseorang wajib mengikrarkan dua kalimat...", opts: ["Syahadat", "Tasbih", "Tahmid"], ans: 0 },
+      { lvl: 2, place: "Menara Waktu Salat", q: "Jumlah rakaat salat fardu sehari semalam yang wajib dijaga adalah...", opts: ["15 rakaat", "17 rakaat", "20 rakaat"], ans: 1 },
+      { lvl: 3, place: "Lembah Kepedulian Zakat", q: "Orang yang berhak menerima zakat disebut...", opts: ["Muzaki", "Mustahik", "Munafik"], ans: 1 },
+      { lvl: 4, place: "Bukit Kesabaran Ramadan", q: "Tujuan utama puasa Ramadan menurut QS. Al-Baqarah: 183 adalah meraih...", opts: ["Takwa", "Kekayaan", "Ketenaran"], ans: 0 },
+      { lvl: 5, place: "Puncak Padang Arafah", q: "Wukuf di Padang Arafah dilaksanakan setiap tanggal...", opts: ["10 Muharam", "9 Zulhijah", "1 Syawal"], ans: 1 }
+    ];
+
+    function initGame4Adventure() {
+      setNarration("Game 4: Petualangan Islami! Selesaikan tantangan ilmu dari Level 1 hingga Level 5 untuk mencapai puncak kemenangan.");
+      g4Level = 1;
+      g4Score = 0;
+      renderG4UI();
+    }
+
+    function renderG4UI() {
+      const stage = g4Levels[g4Level - 1];
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto w-full px-4 py-6">
+          <div class="bg-gradient-to-br from-navy-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-gold-400 space-y-6">
+            <div class="flex justify-between items-center">
+              <span class="px-3 py-1 rounded-full bg-gold-400 text-navy-950 text-xs font-extrabold">🗺️ LEVEL ${g4Level} DARI 5</span>
+              <button onclick="renderGameHub(0)" class="text-xs text-sky-200 underline">Keluar Game</button>
+            </div>
+
+            <!-- Peta Langkah Level -->
+            <div class="flex items-center justify-between gap-2 bg-white/10 p-3 rounded-2xl">
+              ${[1, 2, 3, 4, 5].map(n => `
+                <div class="flex-1 text-center py-2 rounded-xl text-xs font-extrabold ${n < g4Level ? 'bg-emerald-500 text-navy-950' : n === g4Level ? 'bg-gold-400 text-navy-950 animate-pulse' : 'bg-white/10 text-white/50'}">
+                  Pos ${n}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="text-center space-y-2 py-2">
+              <p class="text-gold-300 text-sm font-bold">📍 Lokasi Saat Ini: ${stage.place}</p>
+              <h3 class="text-xl sm:text-2xl font-extrabold">${stage.q}</h3>
+            </div>
+
+            <div class="space-y-3">
+              ${stage.opts.map((o, i) => `
+                <button onclick="answerG4(${i})" class="w-full p-4 rounded-2xl bg-white/10 hover:bg-emerald-500 hover:text-navy-950 border border-white/20 font-bold text-left transition">
+                  ➔ ${o}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerG4(chosen) {
+      const stage = g4Levels[g4Level - 1];
+      if (chosen === stage.ans) {
+        playSfx('correct');
+        g4Score += 20;
+        if (g4Level < 5) {
+          g4Level++;
+          renderG4UI();
+        } else {
+          renderGameResultScreen(4, "Petualangan Islami", g4Score, 100, 3, "Alhamdulillah! Kamu berhasil menaklukkan seluruh 5 pos Petualangan Islami dengan gemilang!");
+        }
+      } else {
+        playSfx('wrong');
+        showModal('🧭', 'Rintangan Belum Terlewati', 'Jawabanmu belum tepat untuk membuka gerbang level berikutnya. Ayo pikirkan kembali dan coba lagi!', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Coba Lagi</button>`);
+      }
+    }
+
+    /* GAME 5: BENAR ATAU SALAH */
+    let g5Idx = 0;
+    let g5Score = 0;
+    const g5Statements = [
+      { s: "Malaikat Raqib bertugas mencatat amal kebaikan manusia.", ans: true },
+      { s: "Ibadah haji diwajibkan bagi seluruh umat Islam meskipun tidak mampu secara fisik dan biaya.", ans: false },
+      { s: "Kitab Injil diturunkan Allah Swt. kepada Nabi Isa a.s.", ans: true },
+      { s: "Takdir Mubram adalah takdir yang dapat diubah dengan usaha manusia.", ans: false },
+      { s: "Salat Subuh berjumlah 2 rakaat dan dikerjakan pada waktu fajar.", ans: true }
+    ];
+
+    function initGame5TrueFalse() {
+      setNarration("Game 5: Tantangan Benar atau Salah! Tentukan apakah pernyataan yang muncul di layar bernilai Benar atau Salah.");
+      g5Idx = 0;
+      g5Score = 0;
+      renderG5UI();
+    }
+
+    function renderG5UI() {
+      const item = g5Statements[g5Idx];
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto w-full px-4 py-8">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-rose-500 text-center space-y-6">
+            <div class="flex justify-between items-center border-b pb-3">
+              <span class="text-xs font-extrabold text-rose-600 uppercase">Pernyataan ${g5Idx + 1} / ${g5Statements.length}</span>
+              <span class="text-sm font-extrabold text-emerald-700">Skor: ${g5Score}</span>
+            </div>
+
+            <div class="py-6 px-4 bg-sky-50 rounded-2xl border border-sky-200">
+              <p class="text-lg sm:text-2xl font-extrabold text-navy-900 leading-relaxed">"${item.s}"</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <button onclick="answerG5(true)" class="py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg shadow-lg transition">
+                ✅ BENAR
+              </button>
+              <button onclick="answerG5(false)" class="py-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-lg shadow-lg transition">
+                ❌ SALAH
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerG5(val) {
+      if (val === g5Statements[g5Idx].ans) {
+        playSfx('correct');
+        g5Score += 20;
+      } else {
+        playSfx('wrong');
+      }
+      g5Idx++;
+      if (g5Idx < g5Statements.length) {
+        renderG5UI();
+      } else {
+        const stars = g5Score === 100 ? 3 : g5Score >= 60 ? 2 : 1;
+        renderGameResultScreen(5, "Tantangan Benar atau Salah", g5Score, 100, stars, "Ketelitianmu luar biasa! Terus asah pemahamanmu tentang Rukun Islam dan Rukun Iman.");
+      }
+    }
+
+    /* =========================================================================
+       12. MENU 5: LKPD DIGITAL (DAPAT DIISI, DISIMPAN, DAN DICETAK)
+       ========================================================================= */
+    const LKPD_STORAGE_KEY = 'ila_lkpd_data_v1';
+
+    function renderLKPD() {
+      setNarration("Lembar Kerja Peserta Didik Digital. Silakan isi identitas lengkapmu, kerjakan seluruh aktivitas mengamati, mengidentifikasi, mengelompokkan, pertanyaan pemahaman, refleksi, dan kesimpulan, lalu simpan atau cetak hasilnya.");
+
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(LKPD_STORAGE_KEY) || '{}');
+      } catch (e) {}
+
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 print-container">
+          <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-200 space-y-6 print-container">
+            <!-- Kop LKPD -->
+            <div class="border-b-2 border-navy-900 pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold no-print">📝 LEMBAR KERJA PESERTA DIDIK DIGITAL</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-1">LKPD PAI & BUDI PEKERTI – KELAS VII FASE D</h1>
+                <p class="text-sm text-slate-600 font-semibold">${APP_DATA.identitas.sekolah} • Materi: Rukun Islam dan Rukun Iman</p>
+              </div>
+              <button onclick="ttsPlay()" class="no-print px-4 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold">🔊 Bacakan Petunjuk</button>
+            </div>
+
+            <!-- 1. Identitas Siswa -->
+            <div class="bg-sky-50/80 p-5 rounded-2xl border border-sky-200">
+              <h2 class="font-extrabold text-navy-900 text-base mb-3">A. Identitas Peserta Didik</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+                  <input type="text" id="lkpdNama" value="${saved.nama || ''}" placeholder="Contoh: Muhammad Rizky" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Kelas *</label>
+                  <input type="text" id="lkpdKelas" value="${saved.kelas || 'VII'}" placeholder="Contoh: VII A" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Absen *</label>
+                  <input type="text" id="lkpdAbsen" value="${saved.absen || ''}" placeholder="Contoh: 12" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                </div>
+              </div>
+            </div>
+
+            <!-- Tujuan & Petunjuk -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <h3 class="font-extrabold text-emerald-900 mb-1">B. Tujuan Pembelajaran</h3>
+                <p class="text-slate-700">Peserta didik mampu menguraikan makna Rukun Islam dan Rukun Iman serta menunjukkan perilaku jujur, disiplin, dan peduli sosial dalam kehidupan sehari-hari.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                <h3 class="font-extrabold text-amber-900 mb-1">C. Petunjuk Pengerjaan</h3>
+                <p class="text-slate-700">Berdoalah sebelum mengerjakan. Isi seluruh 10 aktivitas di bawah ini dengan jujur dan teliti, lalu klik <strong>SIMPAN</strong> atau <strong>CETAK LKPD</strong>.</p>
+              </div>
+            </div>
+
+            <!-- Kegiatan 1: Mengamati (2 Aktivitas) -->
+            <div class="space-y-4">
+              <h2 class="font-extrabold text-navy-900 text-lg border-b pb-2">D. Kegiatan 1: Mengamati Perilaku Sehari-hari</h2>
+              <div>
+                <label class="block text-sm font-bold text-slate-800 mb-1">1. Amatilah pelaksanaan salat berjamaah di musala sekolah atau masjid dekat rumahmu. Tuliskan 2 sikap positif yang kamu amati!</label>
+                <textarea id="lkpdQ1" rows="2" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${saved.q1 || ''}</textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-800 mb-1">2. Amatilah fenomena alam ciptaan Allah Swt. (seperti pergantian siang dan malam). Bagaimana hal tersebut menguatkan imanmu kepada Allah Swt.?</label>
+                <textarea id="lkpdQ2" rows="2" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${saved.q2 || ''}</textarea>
+              </div>
+            </div>
+
+            <!-- Kegiatan 2: Mengidentifikasi (3 Aktivitas) -->
+            <div class="space-y-4">
+              <h2 class="font-extrabold text-navy-900 text-lg border-b pb-2">E. Kegiatan 2: Mengidentifikasi Konsep</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">3. Rukun Islam ke-3 adalah...</label>
+                  <select id="lkpdQ3" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="">-- Pilih Jawaban --</option>
+                    <option value="Syahadat" ${saved.q3 === 'Syahadat' ? 'selected' : ''}>Mengucapkan Syahadat</option>
+                    <option value="Salat" ${saved.q3 === 'Salat' ? 'selected' : ''}>Mendirikan Salat</option>
+                    <option value="Zakat" ${saved.q3 === 'Zakat' ? 'selected' : ''}>Menunaikan Zakat</option>
+                    <option value="Puasa" ${saved.q3 === 'Puasa' ? 'selected' : ''}>Puasa Ramadan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">4. Malaikat pencatat amal baik adalah...</label>
+                  <select id="lkpdQ4" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="">-- Pilih Jawaban --</option>
+                    <option value="Jibril" ${saved.q4 === 'Jibril' ? 'selected' : ''}>Malaikat Jibril</option>
+                    <option value="Raqib" ${saved.q4 === 'Raqib' ? 'selected' : ''}>Malaikat Raqib</option>
+                    <option value="Atid" ${saved.q4 === 'Atid' ? 'selected' : ''}>Malaikat Atid</option>
+                    <option value="Ridwan" ${saved.q4 === 'Ridwan' ? 'selected' : ''}>Malaikat Ridwan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">5. Kitab suci Nabi Daud a.s. adalah...</label>
+                  <select id="lkpdQ5" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="">-- Pilih Jawaban --</option>
+                    <option value="Taurat" ${saved.q5 === 'Taurat' ? 'selected' : ''}>Kitab Taurat</option>
+                    <option value="Zabur" ${saved.q5 === 'Zabur' ? 'selected' : ''}>Kitab Zabur</option>
+                    <option value="Injil" ${saved.q5 === 'Injil' ? 'selected' : ''}>Kitab Injil</option>
+                    <option value="Al-Quran" ${saved.q5 === 'Al-Quran' ? 'selected' : ''}>Kitab Al-Qur'an</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kegiatan 3: Mengelompokkan (2 Aktivitas) -->
+            <div class="space-y-4">
+              <h2 class="font-extrabold text-navy-900 text-lg border-b pb-2">F. Kegiatan 3: Mengelompokkan Perilaku</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-bold text-slate-800 mb-1">6. Tuliskan 3 contoh perilaku yang termasuk pengamalan Rukun Islam di sekolah!</label>
+                  <textarea id="lkpdQ6" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${saved.q6 || ''}</textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-800 mb-1">7. Tuliskan 3 contoh perilaku yang mencerminkan Rukun Iman (jujur, amanah, dan tawakal)!</label>
+                  <textarea id="lkpdQ7" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${saved.q7 || ''}</textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kegiatan 4: Pertanyaan Pemahaman, Refleksi & Kesimpulan (3 Aktivitas) -->
+            <div class="space-y-4">
+              <h2 class="font-extrabold text-navy-900 text-lg border-b pb-2">G. Kegiatan 4: Pertanyaan Pemahaman, Refleksi, dan Kesimpulan</h2>
+              <div>
+                <label class="block text-sm font-bold text-slate-800 mb-1">8. Pertanyaan Pemahaman: Mengapa Rukun Islam dan Rukun Iman tidak dapat dipisahkan dalam kehidupan seorang muslim?</label>
+                <textarea id="lkpdQ8" rows="2" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${saved.q8 || ''}</textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-800 mb-1">9. Refleksi Diri: Ibadah atau akhlak mulia apa yang paling ingin kamu tingkatkan setelah mempelajari materi ini?</label>
+                <textarea id="lkpdQ9" rows="2" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${saved.q9 || ''}</textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-800 mb-1">10. Kesimpulan Pembelajaran:</label>
+                <textarea id="lkpdQ10" rows="2" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${saved.q10 || ''}</textarea>
+              </div>
+            </div>
+
+            <!-- Tombol Aksi LKPD -->
+            <div class="no-print flex flex-wrap items-center gap-3 pt-4 border-t">
+              <button onclick="saveLKPD()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg">
+                💾 SIMPAN LKPD
+              </button>
+              <button onclick="printLKPD()" class="px-6 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm shadow">
+                🖨️ CETAK LKPD
+              </button>
+              <button onclick="confirmResetLKPD()" class="px-5 py-3 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm">
+                🗑️ RESET
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveLKPD() {
+      const nama = document.getElementById('lkpdNama').value.trim();
+      const kelas = document.getElementById('lkpdKelas').value.trim();
+      const absen = document.getElementById('lkpdAbsen').value.trim();
+
+      if (!nama || !kelas || !absen) {
+        showModal('⚠️', 'Identitas Wajib Diisi', 'Mohon lengkapi Nama Lengkap, Kelas, dan Nomor Absen terlebih dahulu sebelum menyimpan LKPD.', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold">Baik</button>`);
+        return;
+      }
+
+      const payload = {
+        nama, kelas, absen,
+        q1: document.getElementById('lkpdQ1').value,
+        q2: document.getElementById('lkpdQ2').value,
+        q3: document.getElementById('lkpdQ3').value,
+        q4: document.getElementById('lkpdQ4').value,
+        q5: document.getElementById('lkpdQ5').value,
+        q6: document.getElementById('lkpdQ6').value,
+        q7: document.getElementById('lkpdQ7').value,
+        q8: document.getElementById('lkpdQ8').value,
+        q9: document.getElementById('lkpdQ9').value,
+        q10: document.getElementById('lkpdQ10').value
+      };
+
+      try {
+        localStorage.setItem(LKPD_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+
+      if (!appState.lkpdSaved) {
+        appState.lkpdSaved = true;
+        addReward(40, 2, 'Penulis LKPD Teladan');
+      }
+      playSfx('correct');
+      showModal('✅', 'LKPD Berhasil Disimpan!', `Terima kasih <strong>${nama}</strong> (${kelas} / Absen ${absen}). Jawaban LKPD kamu telah tersimpan. Kamu juga dapat mencetaknya menggunakan tombol Cetak LKPD.`, `<button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold">Selesai</button>`);
+    }
+
+    function printLKPD() {
+      saveLKPD();
+      closeModal();
+      setTimeout(() => window.print(), 250);
+    }
+
+    function confirmResetLKPD() {
+      showModal(
+        '⚠️',
+        'Reset Isian LKPD?',
+        'Apakah kamu yakin ingin menghapus seluruh isian pada formulir LKPD ini?',
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 font-bold">Batal</button>
+          <button onclick="executeResetLKPD()" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold">Ya, Reset LKPD</button>
+        `
+      );
+    }
+
+    function executeResetLKPD() {
+      try { localStorage.removeItem(LKPD_STORAGE_KEY); } catch (e) {}
+      closeModal();
+      renderLKPD();
+    }
+
+    /* =========================================================================
+       13. MENU 6: EVALUASI PEMBELAJARAN (30 SOAL SATU PER SATU + RUBRIK)
+       ========================================================================= */
+    let evalStudentName = '';
+    let evalStudentClass = '';
+    let evalQuestions = [];
+    let evalCurrentIdx = 0;
+    let evalUserAnswers = {};
+    let evalStarted = false;
+    let evalFinished = false;
+
+    function renderEvaluasi() {
+      if (!evalStarted && !evalFinished) {
+        setNarration("Selamat datang di Evaluasi Pembelajaran. Masukkan nama dan kelasmu, lalu kerjakan 30 soal yang terdiri dari pilihan ganda, benar atau salah, menjodohkan, dan uraian.");
+        const container = document.getElementById('appContainer');
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto w-full px-4 py-8">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-navy-900 space-y-6">
+              <div class="text-center space-y-2">
+                <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl mx-auto">🏅</div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900">Evaluasi Kompetensi PAI</h1>
+                <p class="text-slate-600 text-sm">Materi Rukun Islam & Rukun Iman • SMP Kelas VII Fase D</p>
+              </div>
+
+              <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 text-xs sm:text-sm space-y-1.5 text-navy-900">
+                <p class="font-extrabold">Komposisi Soal (Total 30 Soal):</p>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li><strong>15 Soal Pilihan Ganda</strong> (Dinilai otomatis)</li>
+                  <li><strong>5 Soal Benar atau Salah</strong> (Dinilai otomatis)</li>
+                  <li><strong>5 Soal Menjodohkan</strong> (Dinilai otomatis)</li>
+                  <li><strong>5 Soal Uraian</strong> (Dilengkapi Pedoman Jawaban & Rubrik Penilaian Guru)</li>
+                </ul>
+              </div>
+
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-bold text-navy-900 mb-1">Nama Lengkap Peserta Didik *</label>
+                  <input type="text" id="evalNameInput" value="${evalStudentName}" placeholder="Masukkan nama lengkapmu..." class="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 outline-none font-semibold">
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-navy-900 mb-1">Kelas *</label>
+                  <input type="text" id="evalClassInput" value="${evalStudentClass || 'VII'}" placeholder="Contoh: VII A" class="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 outline-none font-semibold">
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="evalShuffleCheck" checked class="w-4 h-4 accent-emerald-600">
+                  <label for="evalShuffleCheck" class="text-sm font-semibold text-slate-700">Acak urutan soal dan pilihan jawaban</label>
+                </div>
+              </div>
+
+              <button onclick="beginEvaluation()" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg transition">
+                🚀 MULAI EVALUASI SEKARANG
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (evalStarted && !evalFinished) {
+        renderEvalQuestionStep();
+      } else {
+        renderEvalResult();
+      }
+    }
+
+    function beginEvaluation() {
+      const nameVal = document.getElementById('evalNameInput').value.trim();
+      const classVal = document.getElementById('evalClassInput').value.trim();
+      const shuffle = document.getElementById('evalShuffleCheck').checked;
+
+      if (!nameVal || !classVal) {
+        showModal('⚠️', 'Data Belum Lengkap', 'Silakan masukkan Nama Lengkap dan Kelasmu sebelum memulai evaluasi.', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold">Baik</button>`);
+        return;
+      }
+
+      evalStudentName = nameVal;
+      evalStudentClass = classVal;
+      evalUserAnswers = {};
+      evalCurrentIdx = 0;
+
+      // Gabungkan 30 soal
+      let pgList = APP_DATA.evaluasi.pg.map(q => {
+        let opts = q.opsi.map((text, i) => ({ text, isCorrect: i === q.benar }));
+        if (shuffle) opts = opts.sort(() => Math.random() - 0.5);
+        return { ...q, jenis: 'PG', shuffledOpts: opts };
+      });
+      let bsList = APP_DATA.evaluasi.bs.map(q => ({ ...q, jenis: 'BS' }));
+      let jdList = APP_DATA.evaluasi.jodoh.map(q => {
+        let opts = [...q.opsi];
+        if (shuffle) opts = opts.sort(() => Math.random() - 0.5);
+        return { ...q, jenis: 'JODOH', shuffledOpts: opts };
+      });
+      let urList = APP_DATA.evaluasi.uraian.map(q => ({ ...q, jenis: 'URAIAN' }));
+
+      if (shuffle) {
+        pgList = pgList.sort(() => Math.random() - 0.5);
+        bsList = bsList.sort(() => Math.random() - 0.5);
+        jdList = jdList.sort(() => Math.random() - 0.5);
+      }
+
+      evalQuestions = [...pgList, ...bsList, ...jdList, ...urList];
+      evalStarted = true;
+      evalFinished = false;
+      renderEvalQuestionStep();
+    }
+
+    function renderEvalQuestionStep() {
+      const q = evalQuestions[evalCurrentIdx];
+      const total = evalQuestions.length;
+      const pct = Math.round(((evalCurrentIdx + 1) / total) * 100);
+      const savedAns = evalUserAnswers[q.id];
+
+      let badgeType = '';
+      let inputArea = '';
+
+      if (q.jenis === 'PG') {
+        badgeType = 'Pilihan Ganda (1 - 15)';
+        inputArea = `
+          <div class="space-y-3">
+            ${q.shuffledOpts.map((op, i) => `
+              <button onclick="recordEvalAnswer('${q.id}', '${op.text.replace(/'/g, "\\'")}')"
+                class="w-full text-left p-4 rounded-2xl border-2 font-semibold text-sm sm:text-base transition flex items-center gap-3 ${
+                  savedAns === op.text ? 'bg-navy-900 text-white border-gold-400 shadow' : 'bg-slate-50 hover:bg-sky-50 border-slate-200 text-navy-900'
+                }">
+                <span class="w-8 h-8 rounded-xl ${savedAns === op.text ? 'bg-gold-400 text-navy-950' : 'bg-white border border-slate-300'} flex items-center justify-center font-extrabold text-xs shrink-0">
+                  ${String.fromCharCode(65 + i)}
+                </span>
+                <span>${op.text}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.jenis === 'BS') {
+        badgeType = 'Benar atau Salah (16 - 20)';
+        inputArea = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="recordEvalAnswer('${q.id}', true)" class="p-5 rounded-2xl border-2 font-extrabold text-base transition ${savedAns === true ? 'bg-emerald-600 text-white border-emerald-800 shadow-lg' : 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100'}">
+              ✅ PERNYATAAN BENAR
+            </button>
+            <button onclick="recordEvalAnswer('${q.id}', false)" class="p-5 rounded-2xl border-2 font-extrabold text-base transition ${savedAns === false ? 'bg-rose-600 text-white border-rose-800 shadow-lg' : 'bg-rose-50 text-rose-900 border-rose-200 hover:bg-rose-100'}">
+              ❌ PERNYATAAN SALAH
+            </button>
+          </div>
+        `;
+      } else if (q.jenis === 'JODOH') {
+        badgeType = 'Menjodohkan Konsep (21 - 25)';
+        inputArea = `
+          <div class="space-y-3">
+            <label class="block text-xs font-bold text-slate-500 uppercase">Pilih Pasangan Jawaban yang Tepat:</label>
+            ${q.shuffledOpts.map(op => `
+              <button onclick="recordEvalAnswer('${q.id}', '${op.replace(/'/g, "\\'")}')"
+                class="w-full text-left p-4 rounded-2xl border-2 font-bold text-sm sm:text-base transition ${
+                  savedAns === op ? 'bg-indigo-700 text-white border-gold-400 shadow' : 'bg-indigo-50/60 hover:bg-indigo-100 border-indigo-200 text-navy-900'
+                }">
+                🔗 ${op}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.jenis === 'URAIAN') {
+        badgeType = 'Soal Uraian (26 - 30)';
+        inputArea = `
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-600">Tuliskan jawaban uraianmu secara jelas dan lengkap:</label>
+            <textarea id="evalEssayInput" oninput="recordEvalAnswer('${q.id}', this.value, false)" rows="4" placeholder="Ketik jawaban uraianmu di sini..." class="w-full p-4 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 outline-none text-sm sm:text-base">${savedAns || ''}</textarea>
+            <p class="text-xs text-slate-500">ℹ️ Soal uraian akan dilengkapi pedoman jawaban dan rubrik penilaian untuk diperiksa bersama guru.</p>
+          </div>
+        `;
+      }
+
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto w-full px-4 py-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 space-y-6">
+            <!-- Header Progres Soal -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-bold">
+                <span class="px-3 py-1 rounded-full bg-navy-900 text-gold-400">Soal ${evalCurrentIdx + 1} dari ${total}</span>
+                <span class="text-emerald-700">${badgeType}</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-emerald-600 h-2.5 transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Teks Soal -->
+            <div class="bg-sky-50/70 p-5 rounded-2xl border border-sky-100">
+              <h2 class="text-lg sm:text-xl font-extrabold text-navy-900 leading-relaxed">${evalCurrentIdx + 1}. ${q.tanya}</h2>
+            </div>
+
+            <!-- Area Jawaban -->
+            ${inputArea}
+
+            <!-- Navigasi Soal -->
+            <div class="flex justify-between items-center pt-4 border-t">
+              <button onclick="prevEvalQuestion()" ${evalCurrentIdx === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 text-navy-900 font-bold text-sm">
+                ⬅️ Sebelumnya
+              </button>
+              ${evalCurrentIdx < total - 1 ? `
+                <button onclick="nextEvalQuestion()" class="px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-emerald-600 text-white font-bold text-sm shadow">
+                  Selanjutnya ➡️
+                </button>
+              ` : `
+                <button onclick="finishEvaluation()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg">
+                  🏁 SELESAI & LIHAT HASIL
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function recordEvalAnswer(qId, value, reRender = true) {
+      evalUserAnswers[qId] = value;
+      if (reRender) renderEvalQuestionStep();
+    }
+
+    function prevEvalQuestion() {
+      if (evalCurrentIdx > 0) {
+        evalCurrentIdx--;
+        renderEvalQuestionStep();
+      }
+    }
+
+    function nextEvalQuestion() {
+      const q = evalQuestions[evalCurrentIdx];
+      const ans = evalUserAnswers[q.id];
+      if (ans === undefined || ans === null || (typeof ans === 'string' && ans.trim() === '')) {
+        showModal('⚠️', 'Soal Wajib Dijawab', 'Silakan jawab soal nomor ini terlebih dahulu sebelum melanjutkan ke soal berikutnya.', `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold">Baik</button>`);
+        return;
+      }
+      evalCurrentIdx++;
+      renderEvalQuestionStep();
+    }
+
+    function finishEvaluation() {
+      // Validasi semua soal wajib dijawab
+      const unansweredIdx = evalQuestions.findIndex(q => {
+        const a = evalUserAnswers[q.id];
+        return a === undefined || a === null || (typeof a === 'string' && a.trim() === '');
+      });
+
+      if (unansweredIdx !== -1) {
+        evalCurrentIdx = unansweredIdx;
+        renderEvalQuestionStep();
+        showModal('⚠️', 'Masih Ada Soal Kosong', `Soal nomor <strong>${unansweredIdx + 1}</strong> belum dijawab. Seluruh soal wajib dijawab sebelum nilai dihitung.`, `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-navy-950 font-bold">Jawab Sekarang</button>`);
+        return;
+      }
+
+      evalStarted = false;
+      evalFinished = true;
+      renderEvalResult();
+    }
+
+    function renderEvalResult() {
+      // Hitung nilai otomatis untuk 25 soal objektif (15 PG + 5 B/S + 5 Menjodohkan)
+      let benarObjektif = 0;
+      let salahObjektif = 0;
+      const totalObjektif = 25;
+      let weakTopics = new Set();
+
+      evalQuestions.forEach(q => {
+        const userAns = evalUserAnswers[q.id];
+        if (q.jenis === 'PG') {
+          const correctText = q.opsi[q.benar];
+          if (userAns === correctText) benarObjektif++;
+          else {
+            salahObjektif++;
+            weakTopics.add(q.tanya.slice(0, 45) + '...');
+          }
+        } else if (q.jenis === 'BS') {
+          if (userAns === q.benar) benarObjektif++;
+          else {
+            salahObjektif++;
+            weakTopics.add(q.tanya.slice(0, 45) + '...');
+          }
+        } else if (q.jenis === 'JODOH') {
+          if (userAns === q.benar) benarObjektif++;
+          else {
+            salahObjektif++;
+            weakTopics.add(q.tanya.slice(0, 45) + '...');
+          }
+        }
+      });
+
+      // Rumus Nilai = (Skor yang diperoleh / Skor maksimal) x 100
+      const nilaiObjektif = Math.round((benarObjektif / totalObjektif) * 100);
+      let kategori = '';
+      let motivasi = '';
+      let badgeColor = '';
+
+      if (nilaiObjektif >= 90) {
+        kategori = 'Sangat Baik';
+        motivasi = 'MasyaAllah, prestasi yang luar biasa! Pertahankan semangat belajarmu dan terus amalkan nilai Rukun Islam serta Rukun Iman dalam kehidupan sehari-hari.';
+        badgeColor = 'bg-emerald-100 text-emerald-900 border-emerald-500';
+      } else if (nilaiObjektif >= 80) {
+        kategori = 'Baik';
+        motivasi = 'Alhamdulillah, hasilmu sudah baik! Pelajari sedikit lagi bagian yang masih keliru agar pemahamanmu semakin sempurna.';
+        badgeColor = 'bg-sky-100 text-sky-900 border-sky-500';
+      } else if (nilaiObjektif >= 70) {
+        kategori = 'Cukup';
+        motivasi = 'Hasilmu cukup baik, tetap semangat! Ulangi kembali materi dan simulasi untuk meningkatkan penguasaan kompetensimu.';
+        badgeColor = 'bg-amber-100 text-amber-900 border-amber-500';
+      } else {
+        kategori = 'Perlu Belajar Lagi';
+        motivasi = 'Jangan berkecil hati! Kegagalan adalah awal keberhasilan. Ayo baca kembali Bab 1 & Bab 2 serta coba simulasi sebelum mengulang evaluasi.';
+        badgeColor = 'bg-rose-100 text-rose-900 border-rose-500';
+      }
+
+      if (appState.evalScore === null || nilaiObjektif > appState.evalScore) {
+        appState.evalScore = nilaiObjektif;
+        addReward(50, nilaiObjektif >= 80 ? 3 : 2, nilaiObjektif >= 90 ? 'Bintang Evaluasi PAI' : null);
+      }
+      playSfx('correct');
+
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 print-container">
+          <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-2 border-gold-400 space-y-8 print-container">
+            <!-- Ringkasan Hasil -->
+            <div class="text-center space-y-3 border-b pb-6">
+              <span class="px-4 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-extrabold">HASIL EVALUASI PEMBELAJARAN PAI</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900">${evalStudentName} (${evalStudentClass})</h1>
+              <p class="text-sm text-slate-500">${APP_DATA.identitas.sekolah}</p>
+
+              <div class="max-w-xl mx-auto grid grid-cols-3 gap-3 pt-3">
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-2xl font-extrabold text-emerald-700">${benarObjektif}</div>
+                  <div class="text-xs font-bold text-slate-600">Benar (Objektif)</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                  <div class="text-2xl font-extrabold text-rose-700">${salahObjektif}</div>
+                  <div class="text-xs font-bold text-slate-600">Salah (Objektif)</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy-900 text-white">
+                  <div class="text-3xl font-extrabold text-gold-400">${nilaiObjektif}</div>
+                  <div class="text-xs font-bold text-sky-200">Nilai Objektif</div>
+                </div>
+              </div>
+
+              <div class="inline-block px-5 py-2 rounded-2xl border-2 font-extrabold text-base ${badgeColor}">
+                Kategori: ${kategori}
+              </div>
+
+              <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                💬 <strong>Pesan Motivasi:</strong> ${motivasi}
+              </p>
+
+              ${weakTopics.size > 0 ? `
+                <div class="max-w-2xl mx-auto text-left bg-amber-50 p-4 rounded-2xl border border-amber-200 text-xs sm:text-sm">
+                  <p class="font-extrabold text-amber-900 mb-1">📌 Materi / Topik yang Perlu Dipelajari Kembali:</p>
+                  <ul class="list-disc pl-5 text-slate-700 space-y-0.5">
+                    ${Array.from(weakTopics).slice(0, 4).map(t => `<li>${t}</li>`).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Pembahasan Soal Objektif (1 - 25) -->
+            <div class="space-y-4">
+              <h2 class="text-xl font-extrabold text-navy-900">📖 Pembahasan Soal Objektif (Nomor 1 - 25)</h2>
+              <div class="space-y-3">
+                ${evalQuestions.filter(q => q.jenis !== 'URAIAN').map((q, idx) => {
+                  const uAns = evalUserAnswers[q.id];
+                  const correctVal = q.jenis === 'PG' ? q.opsi[q.benar] : q.benar;
+                  const isRight = uAns === correctVal;
+                  const displayUser = q.jenis === 'BS' ? (uAns ? 'Benar' : 'Salah') : uAns;
+                  const displayCorrect = q.jenis === 'BS' ? (correctVal ? 'Benar' : 'Salah') : correctVal;
+                  return `
+                    <div class="p-4 rounded-2xl border ${isRight ? 'bg-emerald-50/60 border-emerald-300' : 'bg-rose-50/60 border-rose-300'} text-sm space-y-1">
+                      <div class="font-bold text-navy-900">${idx + 1}. ${q.tanya}</div>
+                      <div class="text-xs">
+                        Jawabanmu: <strong class="${isRight ? 'text-emerald-700' : 'text-rose-700'}">${displayUser}</strong> ${isRight ? '✅' : '❌'}
+                        ${!isRight ? ` | Kunci Jawaban: <strong class="text-emerald-800">${displayCorrect}</strong>` : ''}
+                      </div>
+                      <div class="text-xs text-slate-600"><strong>Pembahasan:</strong> ${q.bahas}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Pedoman Jawaban & Rubrik Penilaian Soal Uraian (26 - 30) -->
+            <div class="space-y-4 pt-4 border-t-2 border-slate-200">
+              <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200">
+                <h2 class="text-xl font-extrabold text-navy-900">✍️ Jawaban Uraian & Rubrik Penilaian Guru (Nomor 26 - 30)</h2>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1">
+                  <strong>Catatan Penilaian:</strong> Soal uraian tidak dinilai secara otomatis oleh sistem. Gunakan pedoman jawaban dan rubrik di bawah ini untuk pemeriksaan mandiri bersama Bapak/Ibu Guru PAI.
+                </p>
+              </div>
+
+              <div class="space-y-4">
+                ${evalQuestions.filter(q => q.jenis === 'URAIAN').map((q, idx) => `
+                  <div class="p-5 rounded-2xl bg-slate-50 border border-slate-300 space-y-2 text-sm">
+                    <p class="font-extrabold text-navy-900">${26 + idx}. ${q.tanya}</p>
+                    <div class="p-3 rounded-xl bg-white border border-slate-200">
+                      <span class="text-xs font-bold text-slate-500 uppercase">Jawaban Siswa:</span>
+                      <p class="text-slate-800 mt-0.5">${evalUserAnswers[q.id]}</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm">
+                      <p class="font-bold text-emerald-900">Pedoman Jawaban:</p>
+                      <p class="text-slate-700">${q.pedoman}</p>
+                      <p class="font-bold text-navy-900 mt-2">Rubrik Skor (Maksimal 4):</p>
+                      <p class="text-slate-700">${q.rubrik}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Tombol Aksi Hasil Evaluasi -->
+            <div class="no-print flex flex-wrap justify-center gap-4 pt-4 border-t">
+              <button onclick="resetEvaluation()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-navy-950 font-extrabold text-sm shadow">
+                🔄 ULANGI EVALUASI
+              </button>
+              <button onclick="window.print()" class="px-6 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm shadow">
+                🖨️ CETAK HASIL
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetEvaluation() {
+      evalStarted = false;
+      evalFinished = false;
+      evalUserAnswers = {};
+      renderEvaluasi();
+    }
+
+    /* =========================================================================
+       14. MENU 7: PROFIL PENGEMBANG
+       ========================================================================= */
+    function renderPengembang() {
+      setNarration("Profil Pengembang Media Pembelajaran Interaktif. Media ini dikembangkan oleh Bapak Hasan Al As'Ari, S.Sos.I., guru di SMP Negeri Satu Atap 3 Kalianda pada tahun 2026.");
+      const container = document.getElementById('appContainer');
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto w-full px-4 py-8">
+          <div class="bg-white rounded-[2rem] shadow-2xl border-2 border-gold-400 overflow-hidden">
+            <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-emerald-900 p-8 text-center text-white relative">
+              <div class="w-24 h-24 rounded-3xl bg-gold-400 text-navy-950 flex items-center justify-center text-5xl mx-auto mb-4 shadow-xl border-4 border-white">
+                👨‍🏫
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white/15 text-gold-300 text-xs font-bold">PROFIL PENGEMBANG MEDIA</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">${APP_DATA.identitas.pengembang}</h1>
+              <p class="text-emerald-300 font-semibold text-sm sm:text-base">${APP_DATA.identitas.sekolah}</p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                  <span class="text-xs font-bold text-slate-500 uppercase">Nama Lengkap</span>
+                  <p class="font-extrabold text-navy-900 text-base mt-0.5">${APP_DATA.identitas.pengembang}</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                  <span class="text-xs font-bold text-slate-500 uppercase">Profesi</span>
+                  <p class="font-extrabold text-navy-900 text-base mt-0.5">Guru Pendidikan Agama Islam</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <span class="text-xs font-bold text-slate-500 uppercase">Instansi / Satuan Pendidikan</span>
+                  <p class="font-extrabold text-emerald-900 text-base mt-0.5">${APP_DATA.identitas.sekolah}</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <span class="text-xs font-bold text-slate-500 uppercase">Tahun Pengembangan</span>
+                  <p class="font-extrabold text-emerald-900 text-base mt-0.5">${APP_DATA.identitas.tahun} (Kurikulum Merdeka Fase D)</p>
+                </div>
+              </div>
+
+              <div class="bg-amber-50/80 p-5 rounded-2xl border border-amber-200 space-y-2">
+                <h3 class="font-extrabold text-navy-900 text-base">🌟 Tentang Media Pembelajaran Ini</h3>
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                  Media Pembelajaran Interaktif (MPI) <strong>Islamic Learning Adventure: Mengenal Rukun Islam dan Rukun Iman</strong> dikembangkan khusus untuk membantu peserta didik SMP Kelas VII memahami pokok-pokok ajaran Islam secara mendalam melalui pendekatan visual yang menarik, narasi audio berbahasa Indonesia, simulasi interaktif, praktikum bermakna, LKPD digital, serta permainan edukatif yang menyenangkan.
+                </p>
+              </div>
+
+              <div class="flex justify-center pt-2">
+                <button onclick="navigateTo('menu')" class="px-6 py-3 rounded-2xl bg-navy-900 hover:bg-emerald-600 text-white font-bold text-sm transition shadow">
+                  🧭 Kembali ke Menu Utama
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       15. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Muat daftar suara Web Speech API lebih awal
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+      renderCover();
+    });
+  </script>
+</body>
+</html>
